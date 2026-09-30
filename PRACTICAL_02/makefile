@@ -13,5 +13,3 @@ build: $(BINS)
 
 clean:
 	rm -f *.exe
-
-.PHONY: build clean
