@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
+#define GRID_SIZE 10
+
 // Define Position xy struct
 typedef struct Position
 {
@@ -63,6 +65,23 @@ void printCoordinates(Coordinates c)
   printf("X: %d, Y: %d\n", c.x, c.y);
 }
 
+bool checkHit(Target *target, Missile *missile)
+{
+  int dx = abs(missile->coordinates.x - target->coordinates.x);
+  int dy = abs(missile->coordinates.y - target->coordinates.y);
+
+  if (missile->payload == EXPLOSIVE)
+  return dx == 0 && dy == 0;
+
+  return dx <= 1 && dy <= 1;
+}
+
+bool isViable(Missile *missile)
+{
+  return missile->coordinates.x < GRID_SIZE &&
+   missile->coordinates.y < GRID_SIZE;
+}
+
 // Main entry point for the game
 int main()
 {
@@ -81,7 +100,7 @@ int main()
   Missile *missile = (Missile *)malloc(sizeof(Missile));
 
   // Set Missile Payload
-  missile->payload = EXPLOSIVE;
+  missile->payload = NUCLEAR;
   missile->arm = armMissile;
   missile->update = updateMissile;
 
@@ -106,15 +125,25 @@ int main()
   printCoordinates(missile->coordinates);
 
   // Update Position
-  missile->update(missile);
+  while (true)
+  {
+    if (checkHit(&missile->target, missile))
+    {
+      printf("Target destroyed!\n");
+      break;
+    }
 
-  // Print Missile Position
-  printf("Print Missile Position after an Update\n");
-  printCoordinates(missile->coordinates);
+    if (!isViable(missile))
+    {
+      missile->arm(missile);
+      printf("Missile left the grid and was deactivated. Target missed.\n");
+      break;
+    }
 
-  // Print Missile target
-  printf("Print Missile Target Position\n");
-  printCoordinates(missile->target.coordinates);
+    missile->update(missile);
+    printf("Missile moved to ");
+    printCoordinates(missile->coordinates);
+  }
 
   // Free Memory
   free(target);
