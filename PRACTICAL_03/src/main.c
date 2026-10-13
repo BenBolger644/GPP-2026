@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include <string.h>
 
 #define GRID_SIZE 10
 
@@ -108,6 +109,37 @@ WarHead selectWarhead()
 
 }
 
+// Throws away anything left in the input after the scanf such as the enter key
+// The final "Press Enter" would be skipped without this
+void clearInput()
+{
+  int c;
+  while ((c = getchar()) != '\n' && c != EOF)
+  ;
+}
+
+// ask for the launch code. The player gets 3 attempts max
+// returns true if they typed the right code, false if they ran out of attempts.
+bool checkLaunchCode()
+{
+  char code[32];
+
+  for (int attempt = 1; attempt <= 3; attempt++)
+  {
+    printf("Enter launch code %d of 3: ", attempt);
+
+    scanf("%31s", code);
+    clearInput();
+
+    if (strcmp(code, "DEFCON1") == 0)
+      return true;
+
+    printf("Incorrect Code.\n");
+  }
+
+  return false;
+}
+
 // Main entry point for the game
 int main()
 {
@@ -134,10 +166,18 @@ int main()
   missile->arm(missile);
 
   // Print Missile Armed Status
-  if (missile->armed)
-    printf("Missile is Armed\n");
-  else
-    printf("Missile is NOT Armed\n");
+if (checkLaunchCode())
+{
+  missile->arm(missile);
+  printf("Missile is Armed\n");
+}
+else
+{
+  printf("Too many failed attempts. Launch aboreted.\n");
+  free(target);
+  free(missile);
+  return 0;
+}
 
   // Set Missile Target by dereferencing Target pointer
   missile->target = *target;
