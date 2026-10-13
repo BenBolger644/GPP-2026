@@ -82,6 +82,32 @@ bool isViable(Missile *missile)
    missile->coordinates.y < GRID_SIZE;
 }
 
+WarHead selectWarhead()
+{
+  int choice = 0;
+
+  while(choice != 1 && choice != 2)
+  {
+    printf("\n--- MISSILE DEFENCE ---\n");
+    printf("1. Explosive Warhead (hits 1 square)\n");
+    printf("2. Nnuclear waread (hits 3x3 area)\n");
+    printf("Choose a warhead: ");
+
+    if (scanf("%d", &choice) != 1)
+    {
+      while (getchar() != '\n')
+      ;
+      choice = 0;
+    }
+  }
+
+  if (choice == 1)
+    return EXPLOSIVE;
+
+  return NUCLEAR;
+
+}
+
 // Main entry point for the game
 int main()
 {
@@ -100,7 +126,7 @@ int main()
   Missile *missile = (Missile *)malloc(sizeof(Missile));
 
   // Set Missile Payload
-  missile->payload = NUCLEAR;
+  missile->payload = selectWarhead();
   missile->arm = armMissile;
   missile->update = updateMissile;
 
