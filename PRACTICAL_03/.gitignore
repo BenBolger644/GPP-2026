@@ -1,0 +1,17 @@
+# Binaries
+bin/
+
+# Emacs
+# Autosave files
+*~
+\#*\#
+
+# Backup files
+.#*
+
+# Lock files
+*.lock
+
+# Application
+*.exe
+*.bin
