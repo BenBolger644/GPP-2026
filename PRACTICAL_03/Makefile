@@ -1,5 +1,5 @@
 CC 			:= gcc
-CFLAGS		:= -std=c99 -Wall -Wextra -Werror -g -I.
+CFLAGS		:= -std=c99 -Wall -Wextra -Werror -g -static -I.
 
 MSG_START	:= "Build Started"
 MSG_END		:= "Build Complete"

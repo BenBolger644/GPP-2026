@@ -91,7 +91,7 @@ WarHead selectWarhead()
   {
     printf("\n--- MISSILE DEFENCE ---\n");
     printf("1. Explosive Warhead (hits 1 square)\n");
-    printf("2. Nnuclear waread (hits 3x3 area)\n");
+    printf("2. Nuclear warhead (hits 3x3 area)\n");
     printf("Choose a warhead: ");
 
     if (scanf("%d", &choice) != 1)
