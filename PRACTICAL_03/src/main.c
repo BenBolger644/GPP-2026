@@ -169,55 +169,38 @@ void acquireTarget(Target *target)
   printCoordinates(target->coordinates);
 }
 
-// Main entry point for the game
-int main()
+void playRound(void)
 {
-  // Create a new Target
   Target *target = (Target *)malloc(sizeof(Target));
-
-  // Set Enemy Position / Target coordinates
-  target->coordinates.x = 2;
-  target->coordinates.y = 2;
-
-  // Create a new Missile
   Missile *missile = (Missile *)malloc(sizeof(Missile));
 
-  // Set Missile Payload
-  missile->payload = selectWarhead();
-  acquireTarget(target);
   missile->arm = armMissile;
   missile->update = updateMissile;
+  missile->armed = false;
 
-  // Set Missile Armed Status
-  missile->arm(missile);
+  missile->payload = selectWarhead();
 
-  // Print Missile Armed Status
-if (checkLaunchCode())
-{
+  acquireTarget(target);
+
+  if (!checkLaunchCode())
+  {
+    printf("Too many failed attempts: Launch aborted.\n");
+    free(target);
+    free(missile);
+    return;
+  }
+
   missile->arm(missile);
   printf("Missile is Armed\n");
-}
-else
-{
-  printf("Too many failed attempts. Launch aboreted.\n");
-  free(target);
-  free(missile);
-  return 0;
-}
 
-  // Set Missile Target by dereferencing Target pointer
   missile->target = *target;
-
-  // Set Initial Position
   missile->coordinates.x = 0;
   missile->coordinates.y = 0;
 
-  // Print Position
-  printf("Print Missile Position\n");
+  printf("Missile launched from ");
   printCoordinates(missile->coordinates);
 
-  // Update Position
-  while (true)
+  while(true)
   {
     if (checkHit(&missile->target, missile))
     {
@@ -237,13 +220,26 @@ else
     printCoordinates(missile->coordinates);
   }
 
-  // Free Memory
   free(target);
   free(missile);
+}
 
-  // Pause
-  printf("Press Enter to end game.\n");
-  getchar();
+int main()
+{
+  char answer[8];
 
+  do
+  {
+    playRound();
+
+    printf("\nPlay again? (y/n)");
+
+    if (fgets(answer, sizeof(answer), stdin) == NULL)
+    {
+      break;
+    }
+  } while (answer[0] == 'y' || answer[0] == 'Y');
+
+  printf("Game over.\n");
   return 0;
 }
