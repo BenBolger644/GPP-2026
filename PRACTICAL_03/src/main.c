@@ -140,6 +140,35 @@ bool checkLaunchCode()
   return false;
 }
 
+void acquireTarget(Target *target)
+{
+  int x = -1;
+  int y = -1;
+
+  while (x < 0 || x >= GRID_SIZE || y < 0 || y >= GRID_SIZE)
+  {
+    printf("\nEnter target coordinates (0 to %d)\n", GRID_SIZE - 1);
+    printf("X Y: ");
+
+    if (scanf("%d %d", &x, &y) != 2)
+    {
+      x = -1;
+      y = -1;
+    }
+
+    if (x < 0 || x >= GRID_SIZE || y < 0 || y >= GRID_SIZE)
+    {
+      printf("Invalid position, try again.\n");
+    }
+  }
+
+  target->coordinates.x = x;
+  target->coordinates.y = y;
+
+  printf("Target locked at ");
+  printCoordinates(target->coordinates);
+}
+
 // Main entry point for the game
 int main()
 {
@@ -150,15 +179,12 @@ int main()
   target->coordinates.x = 2;
   target->coordinates.y = 2;
 
-  // Print Target Coordinates
-  printf("Print Target Coordinates\n");
-  printCoordinates(target->coordinates);
-
   // Create a new Missile
   Missile *missile = (Missile *)malloc(sizeof(Missile));
 
   // Set Missile Payload
   missile->payload = selectWarhead();
+  acquireTarget(target);
   missile->arm = armMissile;
   missile->update = updateMissile;
 
