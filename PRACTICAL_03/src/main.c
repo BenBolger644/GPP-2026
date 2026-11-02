@@ -135,7 +135,7 @@ bool checkLaunchCode()
   {
     printf("Enter launch code %d of 3: ", attempt);
 
-    scanf("%31s", code);
+    scanf("%31s", code); // Read a string of 31 characters
     clearInput();
 
     if (strcmp(code, "DEFCON1") == 0) // compare what was typed with the correct code
@@ -249,6 +249,8 @@ int main()
 
     printf("\nPlay again? (y/n)");
 
+    // (answer) A character array buffer where the string is stored (Sizeof) is the size of the buffer in bytes and makessyre fgets doesnt read more than the buffer contains
+    // (stdin) is the standard input stream (keyboard)
     if (fgets(answer, sizeof(answer), stdin) == NULL) // read the players reply as a line of text
     {
       break; // no input so leave the loop
