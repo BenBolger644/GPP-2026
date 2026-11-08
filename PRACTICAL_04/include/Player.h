@@ -7,12 +7,14 @@
 class Player : public GameObject
 {
 public:
-    Player(std::string name, int health = 100) : GameObject(name, health) {} // Constructor to initialize name and health
+    Player(const std::string &objname, int startHealth = 100)
+    : GameObject(objname, startHealth) {}
 
     void charge();                            // Method for Player to charge at an enemy
     void walk() override;                     // Specific implementation of walk()
-    void attack(GameObject& target) override; // Implementation of pure virtual attack method
+    void attack(GameObject *target) override; // Implementation of pure virtual attack method
     void defend() override;                   // Optionally override defend method
+    void takeTurn(GameObject *target) override;
 };
 
 #endif // PLAYER_H

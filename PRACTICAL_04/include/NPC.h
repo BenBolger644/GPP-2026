@@ -7,12 +7,14 @@
 class NPC : public GameObject
 {
 public:
-    NPC(std::string name, int health = 100) : GameObject(name, health) {} // Constructor to initialize name and health
+    NPC(const std::string &objName, int startHealth = 100)
+    : GameObject(objName, startHealth) {}
 
     void taunt();                             // Method for NPC to taunt the player
     void walk() override;                     // Specific implementation of walk()
-    void attack(GameObject& target) override; // Implementation of pure virtual attack method
+    void attack(GameObject *target) override; // Implementation of pure virtual attack method
     void defend() override;                   // Optionally override defend method
+    void takeTurn(GameObject *target) override;
 };
 
 #endif // NPC_H

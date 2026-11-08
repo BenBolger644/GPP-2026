@@ -4,38 +4,42 @@
 #include <iostream>
 #include <string>
 
+#include "include/Equipment.h"
+
 // Abstract GameObject Class
 class GameObject
 {
 protected:
     std::string name; // Protected so derived classes can access it
     int health;       // Protected so derived classes can access it
+    int block;
+
+    Equipment weapon;
+    Equipment shield;
+ 
+    void useWeapon(GameObject *target); // deals the weapons power and then starts the cooldown
+    void useShield(); // raise block and start the cooldown
 
 public:
     // Constructor to initialize health (default is set to 100)
-    GameObject(std::string name = "PlayerUnknown", int health = 100) : name(name), health(health) {}
+    GameObject(const std::string &objName = "PlayerUnknown", int startHealth = 100)
+    : name(objName), health(startHealth), block(0),
+    weapon("Fists", 5, 1), shield("Bare Hands", 1, 1) {}
 
-    // GameObject Methods
-
-    // Returns the current health of the GameObject
-    // Marked as const as it does not modify member variable
+    virtual ~GameObject() = default;
     int getHealth() const;
-
-    // Returns the name of the GameObject
-    // Marked as const as it does not modify member variable
     std::string getName() const;
 
-    // Pure virtual function for attack. This function must be implemented by derived classes.
-    virtual void attack(GameObject&) = 0;
+    bool isAlive() const;
 
-    // Virtual method for defense. This can be overridden by derived classes if needed.
+    void equip(const Equipment &newWeapon, const Equipment &newShield);
+    void takeDamage(int damage);
+
+    virtual void attack(GameObject *target) = 0;
     virtual void defend();
-
-    // Virtual method for walking behavior. Can be overridden by subclasses to provide specific implementations.
     virtual void walk();
+    virtual void takeTurn(GameObject *target) = 0;
 
-    // Instance method takeDamage
-    void takeDamage(int);
 };
 
 #endif // GAME_OBJECT_H

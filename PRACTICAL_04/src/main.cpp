@@ -1,5 +1,7 @@
 #include <iostream>
 #include <string>
+#include <ctime> // for time
+#include <cstdlib> // for random generation
 
 #include <./include/Player.h>
 #include <./include/NPC.h>
@@ -14,9 +16,9 @@ string chooseRace()
     while (true)
     {
         // menu text
-        cout << "Choose the race you would like to play as:" << endl;
-        cout << "1. Orc" << endl;
-        cout << "2. Troll" << endl;
+        std::cout << "Choose the race you would like to play as:" << std::endl;
+        std::cout << "1. Orc" << std::endl;
+        std::cout << "2. Troll" << std::endl;
 
         if (!getline(cin, choice)) // read a whole line as text
         {
@@ -26,7 +28,7 @@ string chooseRace()
         if (choice == "1") return "Orc"; // If choice 1
         if (choice == "2") return "Troll"; // if choice 2
 
-        cout << "Invalid Choice, Try Again.\n" << endl; // Anything else that isnt 1 or 2 fails and the loop restarts
+        std::cout << "Invalid Choice, Try Again.\n" << std::endl; // Anything else that isnt 1 or 2 fails and the loop restarts
     }
 }
 
@@ -36,7 +38,7 @@ bool askPlayAgain()
 
     while (true)
     {
-        cout << "\nPlay again (y/n): ";
+        std::cout << "\nPlay again (y/n): ";
 
         if (!getline(cin, answer)) // if input closed, stop playing rather than looping forever
         {
@@ -48,7 +50,19 @@ bool askPlayAgain()
         if (answer == "y" || answer == "Y") return true;
         if (answer == "n" || answer == "N") return false;
 
-        cout << "Please type Y/y or N/n" << endl;
+        std::cout << "Please type Y/y or N/n" << std::endl;
+    }
+}
+
+void equipFighter(GameObject &fighter, const string &race)
+{
+    if (race == "Troll")
+    {
+        fighter.equip(Equipment("Ground Stomp Shockwave", 10, 2), Equipment("Scales", 5, 1));
+    }
+    else
+    {
+        fighter.equip(Equipment("Sword Slash", 8, 1), Equipment("Shield", 6, 1));
     }
 }
 
@@ -66,87 +80,46 @@ public:
     // const string& passing by reference
     // Member initilizer after the semi colon passes a name to the player and npc constructors before the constructor body runs
     Game(const string &playerRace, const string &npcRace)
-    : player(playerRace + " (Player)"), npc(npcRace + " (Boss)") {}
-
-    void gameloop()
+    : player(playerRace + " (Player)"), npc(npcRace + " (Boss)") 
     {
-        cout << "Welcome to a turn based Dungeon Crawler!" << endl;
+        equipFighter(player, playerRace);
+        equipFighter(npc, npcRace);
+    }
 
-        // Uncomment and try to compile. Why are errors produced?
-        // GameObject go; // Error: Cannot instantiate an abstract class (GameObject has pure virtual methods)
-        // go.attack(); // Error: attack is a pure virtual method
+    void gameLoop()
+    {
+        std::cout << "This is a virtual Turn Based Console Game" << std::endl;
+        std::cout << player.getName() << " vs " << npc.getName() << std::endl;
 
-        // Uncomment and try to compile. What happens when we try to access a pure virtual method directly?
-        // NPC npc;
-        // npc.attack(nullptr); // Error: attack is a pure virtual method - Cannot call this directly from the base class
+        GameObject *fighters[2] = {&player, &npc};
+        int round = 1;
 
-        // Uncomment and try to compile. What happens if we try to access a non-virtual method?
-        // NPC npc;
-        // npc.getHealth(); // This is fine, but if getHealth() is not overridden, it uses the base class method
-
-        cout << "Let go create a Player" << endl;
-        player.walk(); // Method call walk() - Bound at compile time to Player's walk()
-
-        cout << "Let go create an NPC" << endl;
-        npc.walk(); // Method call walk() - Bound at compile time to NPC's walk()
-
-        // Uncomment to see the issue with calling the pure virtual method
-        // player.attack(nullptr); // Error: Cannot call attack on Player; it must be implemented
-
-        // Main GameLoop
-        while (player.getHealth() > 0 && npc.getHealth() > 0)
+        while (!winner)
         {
-            // Player attacks NPC
-            player.attack(npc); // Player attacks NPC - Bound at runtime to Player's attack()
-            player.defend();    // Player defends - Bound at compile time to Player's defend()
+            std::cout << "--- Round " << round++ << " ---" << std::endl;
 
-            // NPC attacks Player
-            npc.attack(player); // NPC attacks Player - Bound at runtime to NPC's attack()
-            npc.defend();       // NPC defends - Bound at compile time to NPC's defend()
-
-            // Assign NPC memory address to GameObject pointer
-            GameObject *ptr_go = &npc;
-            ptr_go->walk();         // Bound at runtime -> action based on pointer (NPC's walk())
-            ptr_go->attack(player); // NPC attacks Player through GameObject pointer - Bound at runtime to NPC's attack()
-            ptr_go->defend();       // NPC defends through GameObject pointer - Bound at runtime to NPC's defend()
-
-            // Assign Player memory address to GameObject pointer
-            ptr_go = &player;
-            ptr_go->walk();      // Bound at runtime -> action based on pointer (Player's walk())
-            ptr_go->attack(npc); // Player attacks NPC through GameObject pointer - Bound at runtime to Player's attack()
-            ptr_go->defend();    // Player defends through GameObject pointer - Bound at runtime to Player's defend()
-
-            // Check for winner
-            if (player.getHealth() <= 0)
+            for (int i = 0; i < 2 && !winner; ++i)
             {
-                winner = &npc;
-                break; // End loop if winner is determined
-            }
-            else if (npc.getHealth() <= 0)
-            {
-                winner = &player;
-                break; // End loop if winner is determined
+                GameObject *actor = fighters[i];
+                GameObject *target = fighters[1 - i];
+
+                actor->takeTurn(target);
+
+                if (!target->isAlive())
+                {
+                    winner = actor;
+                }
+
             }
         }
 
-        // Output the winner
-        if (winner)
-        {
-            std::cout << winner->getName() << " has won the battle!" << std::endl;
-        }
+        std::cout << "\n" << winner->getName() << " has won the game" << std::endl;
     }
 };
 
 int main()
 {
-    Equipment stomp("Ground Stomp Shockwave", 10, 2);
-    cout << stomp.isReady() << endl;
-    stomp.startCooldown();
-    cout << stomp.isReady() << endl;
-    stomp.tick();
-    cout << stomp.isReady() << endl;
-    stomp.tick();
-    cout << stomp.isReady() << endl;
+    srand(static_cast<unsigned>(time(nullptr)));
 
     bool playAgain = true; // Keeps the loop running if the player wants to play again
 
@@ -160,7 +133,7 @@ int main()
 
         // build the game with both races, then start it
         Game game(playerRace, npcRace);
-        game.gameloop();
+        game.gameLoop();
 
         playAgain = askPlayAgain(); // Ask at the end of the round, whether the user wants to play another
     }

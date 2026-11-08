@@ -1,17 +1,29 @@
 #include <./include/GameObject.h>
 
-// Implementation of GameObject Methods
+int GameObject::getHealth() const {return health;}
 
-// Getter for name, marked as const
-std::string GameObject::getName() const
+std::string GameObject::getName() const { return name; }
+
+bool GameObject::isAlive() const { return health > 0; }
+
+void GameObject::equip(const Equipment &newWeapon, const Equipment &newShield)
 {
-    return name;
+    weapon = newWeapon;
+    shield = newShield;
 }
 
-// Getter for health, marked as const
-int GameObject::getHealth() const
+void GameObject::useWeapon(GameObject * target)
 {
-    return health;
+    std::cout << name << " uses " << weapon.getName() << std::endl;
+    target->takeDamage(weapon.getPower());
+    weapon.startCooldown();
+}
+
+void GameObject::useShield()
+{
+    std::cout << name << " raises " << shield.getName() << " (blocks up to " << shield.getPower() << " damage)" << std::endl;
+    block = shield.getPower();
+    shield.startCooldown();
 }
 
 // Default defend implementation
@@ -29,6 +41,18 @@ void GameObject::walk()
 // Default takeDamage implementation
 void GameObject::takeDamage(int damage)
 {
+    if (block > 0)
+    {
+        int absorbed = (block < damage) ? block : damage;
+        damage -= absorbed;
+        block = 0;
+        std::cout << name << "'s shield absorbs " << absorbed << " damage" << std::endl;
+    }
+
     health -= damage;
-    std::cout << name << " GameObject : Takes Damage : " << damage << " Health : " << health << std::endl;
+    if (health < 0)
+    {
+        health = 0;
+    }
+    std::cout << name << " takes " << damage << " damage. Health: " << health << std::endl;
 }
