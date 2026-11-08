@@ -20,7 +20,7 @@ else
 	TARGET		:= ${BUILD_DIR}/game.bin
 endif
 
-SRC			:= ${SRC_DIR}/main.cpp ${SRC_DIR}/Player.cpp ${SRC_DIR}/NPC.cpp ${SRC_DIR}/GameObject.cpp
+SRC			:= ${SRC_DIR}/main.cpp ${SRC_DIR}/Player.cpp ${SRC_DIR}/NPC.cpp ${SRC_DIR}/GameObject.cpp ${SRC_DIR}/Equipment.cpp
 
 all			:= build
 

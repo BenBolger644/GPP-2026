@@ -3,6 +3,7 @@
 
 #include <./include/Player.h>
 #include <./include/NPC.h>
+#include <./include/Equipment.h>
 
 using namespace std;
 
@@ -138,6 +139,15 @@ public:
 
 int main()
 {
+    Equipment stomp("Ground Stomp Shockwave", 10, 2);
+    cout << stomp.isReady() << endl;
+    stomp.startCooldown();
+    cout << stomp.isReady() << endl;
+    stomp.tick();
+    cout << stomp.isReady() << endl;
+    stomp.tick();
+    cout << stomp.isReady() << endl;
+
     bool playAgain = true; // Keeps the loop running if the player wants to play again
 
     while (playAgain)
