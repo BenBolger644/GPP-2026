@@ -18,35 +18,37 @@ void NPC::walk()
 // Implementation of pure virtual attack method
 void NPC::attack(GameObject *target)
 {
-    useWeapon(target);
+    useWeapon(target); // calls the attack code in GameObject.cpp 
 }
 
 // Optionally override defend method
 void NPC::defend()
 {
-    useShield();
+    useShield(); // the shared defend code in GameObject.cpp
 }
 
 void NPC::takeTurn(GameObject *target)
 {
-    block = 0;
-    weapon.tick();
+    block = 0; // last rounds shield set to 0 when the NPCs turn starts
+    weapon.tick(); // cooldowns both reduced by 1
     shield.tick();
 
     if (std::rand() % 4 == 0)
     {
-        taunt();
+        taunt(); // Sometimes the npc taunts before attacking
     }
 
+    // if weapon is ready and shield is not ready then do a coinflip, if both are ready it flips a coin to attack
+    // if neither item is ready, the enemy waits.
     if (weapon.isReady() && (!shield.isReady() || std::rand() % 2 == 0))
     {
         attack(target);
     }
-    else if (shield.isReady())
+    else if (shield.isReady()) // weapon wasnt chosen so the shield is tried 
     {
         defend();
     }
-    else
+    else // neither item is ready
     {
         std::cout << name << " waits." << std::endl;
     }

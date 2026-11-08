@@ -3,12 +3,13 @@
 #include <ctime> // for time
 #include <cstdlib> // for random generation
 
-#include <./include/Player.h>
-#include <./include/NPC.h>
-#include <./include/Equipment.h>
+#include <./include/Player.h> // player class
+#include <./include/NPC.h> // NPC class
+#include <./include/Equipment.h> // the equipment class
 
 using namespace std;
 
+// asks the user to pick a race, keeps asking until the answer is valid
 string chooseRace()
 {
     string choice; // holds what the user types
@@ -32,6 +33,7 @@ string chooseRace()
     }
 }
 
+// asks the user if they wish to play another game and will ask until valid
 bool askPlayAgain()
 {
     string answer; // holds what the user types
@@ -54,13 +56,15 @@ bool askPlayAgain()
     }
 }
 
+// gives a fighter the weapon and shield for its race
+// GameObject& means the real fighter and not a copy so the changes do stick
 void equipFighter(GameObject &fighter, const string &race)
 {
-    if (race == "Troll")
+    if (race == "Troll") // troll items
     {
         fighter.equip(Equipment("Ground Stomp Shockwave", 10, 2), Equipment("Scales", 5, 1));
     }
-    else
+    else // orc items
     {
         fighter.equip(Equipment("Sword Slash", 8, 1), Equipment("Shield", 6, 1));
     }
@@ -72,7 +76,7 @@ private:
     Player player;
     NPC npc;
 
-    GameObject *winner = nullptr;
+    GameObject *winner = nullptr; // nullptr means no winner yet, winner is decided at the end of the game
 
 public:
     //Constructor
@@ -80,46 +84,46 @@ public:
     // const string& passing by reference
     // Member initilizer after the semi colon passes a name to the player and npc constructors before the constructor body runs
     Game(const string &playerRace, const string &npcRace)
-    : player(playerRace + " (Player)"), npc(npcRace + " (Boss)") 
+    : player(playerRace + " (Player)"), npc(npcRace + " (Boss)") // build both fighters with their names
     {
-        equipFighter(player, playerRace);
+        equipFighter(player, playerRace); // Gives the player and enemy their race items
         equipFighter(npc, npcRace);
     }
 
-    void gameLoop()
+    void gameLoop() // continously runs until one fighter is dead
     {
         std::cout << "This is a virtual Turn Based Console Game" << std::endl;
         std::cout << player.getName() << " vs " << npc.getName() << std::endl;
 
-        GameObject *fighters[2] = {&player, &npc};
-        int round = 1;
+        GameObject *fighters[2] = {&player, &npc}; // adds both fighters to an array so loop treats them the same way
+        int round = 1; // the current round number
 
-        while (!winner)
+        while (!winner) // while there is no winner
         {
             std::cout << "--- Round " << round++ << " ---" << std::endl;
 
-            for (int i = 0; i < 2 && !winner; ++i)
+            for (int i = 0; i < 2 && !winner; ++i) // each fighter takes one turn and if there is a winner, the for is called off early
             {
-                GameObject *actor = fighters[i];
-                GameObject *target = fighters[1 - i];
+                GameObject *actor = fighters[i]; // whose turn it is 
+                GameObject *target = fighters[1 - i]; // the other fighter
 
-                actor->takeTurn(target);
+                actor->takeTurn(target); // Runs players or NPCs version
 
-                if (!target->isAlive())
+                if (!target->isAlive()) // is the target alive after the turn
                 {
-                    winner = actor;
+                    winner = actor; // if not, the current turn user is the winner
                 }
 
             }
         }
 
-        std::cout << "\n" << winner->getName() << " has won the game" << std::endl;
+        std::cout << "\n" << winner->getName() << " has won the game" << std::endl; // Winner announcement
     }
 };
 
 int main()
 {
-    srand(static_cast<unsigned>(time(nullptr)));
+    srand(static_cast<unsigned>(time(nullptr))); // seed random numbers with the clock, so each run differs  from the last
 
     bool playAgain = true; // Keeps the loop running if the player wants to play again
 
