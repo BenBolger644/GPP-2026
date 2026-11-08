@@ -1,9 +1,55 @@
 #include <iostream>
+#include <string>
 
 #include <./include/Player.h>
 #include <./include/NPC.h>
 
 using namespace std;
+
+string chooseRace()
+{
+    string choice; // holds what the user types
+
+    while (true)
+    {
+        // menu text
+        cout << "Choose the race you would like to play as:" << endl;
+        cout << "1. Orc" << endl;
+        cout << "2. Troll" << endl;
+
+        if (!getline(cin, choice)) // read a whole line as text
+        {
+            return "Orc";
+        }
+
+        if (choice == "1") return "Orc"; // If choice 1
+        if (choice == "2") return "Troll"; // if choice 2
+
+        cout << "Invalid Choice, Try Again.\n" << endl; // Anything else that isnt 1 or 2 fails and the loop restarts
+    }
+}
+
+bool askPlayAgain()
+{
+    string answer; // holds what the user types
+
+    while (true)
+    {
+        cout << "\nPlay again (y/n): ";
+
+        if (!getline(cin, answer)) // if input closed, stop playing rather than looping forever
+        {
+            return false;
+        }
+
+
+        // accepts uppercase and lowercase
+        if (answer == "y" || answer == "Y") return true;
+        if (answer == "n" || answer == "N") return false;
+
+        cout << "Please type Y/y or N/n" << endl;
+    }
+}
 
 class Game
 {
@@ -14,11 +60,16 @@ private:
     GameObject *winner = nullptr;
 
 public:
-    Game() : player("Orc (Player)"), npc("Troll (Boss)") {}
+    //Constructor
+    // Recieveds the race names so they dont have to be hardcoded
+    // const string& passing by reference
+    // Member initilizer after the semi colon passes a name to the player and npc constructors before the constructor body runs
+    Game(const string &playerRace, const string &npcRace)
+    : player(playerRace + " (Player)"), npc(npcRace + " (Boss)") {}
 
     void gameloop()
     {
-        cout << "Let make a virtual ;-) Turn Based Console Game" << endl;
+        cout << "Welcome to a turn based Dungeon Crawler!" << endl;
 
         // Uncomment and try to compile. Why are errors produced?
         // GameObject go; // Error: Cannot instantiate an abstract class (GameObject has pure virtual methods)
@@ -87,7 +138,23 @@ public:
 
 int main()
 {
-    Game game;
-    game.gameloop();
+    bool playAgain = true; // Keeps the loop running if the player wants to play again
+
+    while (playAgain)
+    {
+        // asks the user which race they want to play
+        string playerRace = chooseRace();
+
+        // Gives the npc whichever race the user didnt choose
+        string npcRace = (playerRace == "Orc") ? "Troll" : "Orc";
+
+        // build the game with both races, then start it
+        Game game(playerRace, npcRace);
+        game.gameloop();
+
+        playAgain = askPlayAgain(); // Ask at the end of the round, whether the user wants to play another
+    }
+
+    cout << "Thank you for playing my game!" << endl;
     cin.get();
 }
