@@ -38,6 +38,8 @@
 
 .PHONY: all clean run web run_web stop_web
 
+.DEFAULT_GOAL := run
+
 # Detect the machine we are building on: WINDOWS, LINUX or OSX
 #------------------------------------------------------------------------------------------------
 ifeq ($(OS),Windows_NT)
@@ -119,9 +121,11 @@ WEB_URL                = http://127.0.0.1:$(WEB_PORT)/$(PROJECT_NAME).html
 ifeq ($(PLATFORM),PLATFORM_DESKTOP)
     # No uname.exe on MinGW!, but OS=Windows_NT on Windows!
     # ifeq ($(UNAME),Msys) -> Windows
-    ifeq ($(OS),Windows_NT)
+ ifeq ($(OS),Windows_NT)
         PLATFORM_OS = WINDOWS
-        export PATH := $(COMPILER_PATH);$(PATH)
+        ifneq ($(wildcard $(subst \,/,$(COMPILER_PATH))),)
+            export PATH := $(COMPILER_PATH);$(PATH)
+        endif
     else
         UNAMEOS = $(shell uname)
         ifeq ($(UNAMEOS),Linux)
@@ -206,12 +210,6 @@ endif
 # Define default make program: MAKE
 #------------------------------------------------------------------------------------------------
 MAKE ?= make
-
-ifeq ($(PLATFORM),PLATFORM_DESKTOP)
-    ifeq ($(PLATFORM_OS),WINDOWS)
-        MAKE = mingw32-make
-    endif
-endif
 
 # Define compiler flags: CFLAGS
 #------------------------------------------------------------------------------------------------
@@ -337,13 +335,21 @@ endif
 # Define libraries required on linking: LDLIBS
 # NOTE: To link libraries (lib<name>.so or lib<name>.a), use -l<name>
 #------------------------------------------------------------------------------------------------
+# Define libraries required on linking: LDLIBS
+# NOTE: To link libraries (lib<n>.so or lib<n>.a), use -l<n>
+#------------------------------------------------------------------------------------------------
 ifeq ($(PLATFORM),PLATFORM_DESKTOP)
     ifeq ($(PLATFORM_OS),WINDOWS)
-        # Libraries for Windows desktop compilation
-        # NOTE: WinMM library required to set high-res timer resolution
-        LDLIBS = -lraylib -lopengl32 -lgdi32 -lwinmm -lcomdlg32 -lole32
-        # Required for physac examples
-        LDLIBS += -static -lpthread
+        ifneq ($(wildcard $(RAYLIB_LIB_PATH)/libraylib.a),)
+            # raylib built in C:/raylib (installer / setup script): GLFW is inside libraylib.a
+            # NOTE: WinMM library required to set high-res timer resolution
+            LDLIBS = -lraylib -lopengl32 -lgdi32 -lwinmm -lcomdlg32 -lole32
+            # Required for physac examples
+            LDLIBS += -static -lpthread
+        else
+            # MSYS2 (pacman raylib): GLFW is a separate library, and no -static
+            LDLIBS = -lraylib -lglfw3 -lopengl32 -lgdi32 -lwinmm -lcomdlg32 -lole32
+        endif
     endif
     ifeq ($(PLATFORM_OS),LINUX)
         # Libraries for Debian GNU/Linux desktop compiling
