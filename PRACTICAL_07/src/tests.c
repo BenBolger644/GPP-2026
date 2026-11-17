@@ -101,4 +101,18 @@ void TestCollisions(void)
 			 c2RaytoCircle(ray, c1, &out) ? "PASS" : "FAIL");
 
 	// Add more tests...
+
+	// Test: AABB to Capsule
+	c2AABB box = {{300, 150}, {350, 240}};
+	c2Capsule cap = {{500, 100}, {700, 400}, 3.0f};
+
+	TraceLog(LOG_INFO, "AABB-Capsule (overlapping ?): %s",
+		c2AABBtoCapsule(box, cap) ? "PASS" : "FAIL");
+
+	// Test: Capsule to Capsule
+	c2Capsule capA = {{0, 0}, {100, 0}, 10.0f};
+	c2Capsule capB = {{50, -5}, {50, 50}, 10.0f};
+
+	TraceLog(LOG_INFO, "Capsule-Capsule (overlapping ?): %s",
+		c2CapsuletoCapsule(capA, capB) ? "PASS" : "FAIL");
 }

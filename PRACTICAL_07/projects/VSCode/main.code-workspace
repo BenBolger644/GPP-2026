@@ -103,7 +103,8 @@
 		"terminal.integrated.defaultProfile.windows": "w64devkit",
 		// ---------- Linux / macOS ----------
 		"terminal.integrated.defaultProfile.linux": "bash",
-		"terminal.integrated.defaultProfile.osx": "bash"
+		"terminal.integrated.defaultProfile.osx": "bash",
+		"makefile.configureOnOpen": false
 	},
 	// Tasks live here (not in a folder's .vscode) so they work whichever folder is active.
 	// "process" tasks run make directly with an argument list: no shell in between,
