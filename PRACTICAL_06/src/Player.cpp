@@ -91,6 +91,6 @@ void Player::takeTurn(GameObject *target)
             return;
         }
 
-        std::cout << "Pick 1, 2 or 3(items must be ready and cannot walk while in range)" << std::endl; // message if the player fails to enter a valid input
+        std::cout << "Pick 1, 2 or 3(the item must ne ready, and attacking needs range)" << std::endl; // message if the player fails to enter a valid input
     }
 }

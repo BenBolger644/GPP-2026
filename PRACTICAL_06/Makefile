@@ -37,7 +37,7 @@ build:
 	@echo ${MSG_END}
 	./${TARGET}
 
-.PHONY: clean
+.PHONY: all build test clean
 
 clean:
 	@echo ${MSG_CLEAN}

@@ -17,6 +17,12 @@ typedef struct GameData
 	int points;			  // Game Points
 	int collisionCounter; // Counter for collisions
 	char message[200];	  // Message buffer for collision status
+
+	c2Ray aimRay;
+	c2v lastRayDir; // holds the direction when the mouse isn't moving this frame
+	float rayHitDistance;
+	bool rayHitSomething;
+	int rayHitNpcIndex; // which NPC index the ray is hitting, -1 if none
 } GameData;
 
 // Function prototypes

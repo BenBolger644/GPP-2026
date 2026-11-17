@@ -1,0 +1,9 @@
+Hi, I wanted to put a really quick disclaimer in here just in case you were confused on what I did for Task 2.
+
+The README.md in this practical has an instruction in task 2 which states "Add a ray, for example one from the player towards the mouse, and check it against each NPC:"
+
+This didn't make sense to me as the player is the mouse, the player character from my understanding moves with the mouse so therefor how would we shoot a ray from the player to the mouse. Since I couldn't figure it out, I decided to opt for shooting a ray towards the direction the mouse is moving, and will change the colour of the object it is heading towards to PURPLE.
+
+I landed on this decision as it still shows how rays work and what can be done with them, even with me not understanding the instruction in task 2.
+
+I hope this is sufficient enough and I'm sure the meaning behind this instruction in task 2 is simple enough, but I am probably to smooth brained to understand what was meant.

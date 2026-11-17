@@ -40,6 +40,7 @@ void GameObject::useWeapon(GameObject *target)
     if (roll < MISS_CHANCE) // rolls 0-14 are a miss
     {
         std::cout << name << "'s attack misses!" << std::endl; // announce miss
+        return;
     }
 
     int damage = weapon.getPower(); // damage is the weapons power

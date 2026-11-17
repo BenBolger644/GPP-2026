@@ -91,6 +91,8 @@ void InitGame(GameData *data)
 	data->collisionCounter = 0; // Initialise collision counter to zero
 	data->message[0] = '\0';	// Initialise message to empty string
 
+	data->lastRayDir = c2V(1.0f, 0.0f); // default facing direction is right
+
 	// Initialise NPCs
 	for (int i = 0; i < NUM_NPCS; i++)
 		NPCFactory(&data->npcs[i], i); // Create NPC based on index
