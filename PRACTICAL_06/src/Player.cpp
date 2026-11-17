@@ -8,10 +8,12 @@ void Player::charge() {
 }
 
 // Specific implementation of walk()
-void Player::walk() {
-    std::cout << name << " walks forward." << std::endl;
+void Player::walk()
+{
+    setPosition(getX() + 6, getY()); // move 6 units to the right, keeping the same y
+    std::cout << " Walks Forward. Position: " << getX() << std::endl;
+    // anounce the players move and shows the updated X position
 }
-
 // Implementation of pure virtual attack method
 void Player::attack(GameObject *target)
 {
@@ -56,6 +58,13 @@ void Player::takeTurn(GameObject *target)
     }
     std::cout << std::endl;
 
+    std::cout << "3. Walk Forward" << std::endl; // shows another menu line for walking
+    if (!isTouching(target)) // if the enemy and player are too far away to attack
+    {
+        std::cout << "(Out of Range: Attacking needs the fighters to be touching)" << std::endl;
+        // announce that the enemy is out of range of attacking
+    }
+
     // Keeps asking the player what to do until it gets a valid answer either 1 or 2
     while(true)
     {
@@ -66,7 +75,7 @@ void Player::takeTurn(GameObject *target)
             return;
         }
 
-        if (line == "1" && weapon.isReady()) // if 1, attack the target
+        if (line == "1" && weapon.isReady() && isTouching(target)) // if 1, attack the target if they are within touching the enemy
         {
             attack(target);
             return;
@@ -76,7 +85,12 @@ void Player::takeTurn(GameObject *target)
             defend();
             return;
         }
+        if (line == "3" && !isTouching(target)) // While apart so you cant walk through the boss
+        {
+            walk(); // walk forward
+            return;
+        }
 
-        std::cout << "Pick 1 or 2 (the item must be ready)" << std::endl; // message if the player fails to enter a valid input
+        std::cout << "Pick 1, 2 or 3(items must be ready and cannot walk while in range)" << std::endl; // message if the player fails to enter a valid input
     }
 }

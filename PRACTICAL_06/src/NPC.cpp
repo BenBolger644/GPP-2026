@@ -12,7 +12,9 @@ void NPC::taunt()
 // Specific implementation of walk()
 void NPC::walk()
 {
-    std::cout << name << " walks forward." << std::endl;
+    setPosition(getX() - 5, getY()); // move 5 units left, keeping the same Y
+    std::cout << name << " walks forward. Position: " << getX() << std::endl;
+    // announces the move and shows the updated location
 }
 
 // Implementation of pure virtual attack method
@@ -36,6 +38,12 @@ void NPC::takeTurn(GameObject *target)
     if (std::rand() % 4 == 0)
     {
         taunt(); // Sometimes the npc taunts before attacking
+    }
+
+    if (!isTouching(target)) // if the fighters are too far away to attack
+    {
+        walk(); // move closer
+        return; // end turn
     }
 
     // if weapon is ready and shield is not ready then do a coinflip, if both are ready it flips a coin to attack

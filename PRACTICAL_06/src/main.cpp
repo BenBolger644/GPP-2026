@@ -87,7 +87,9 @@ public:
     : player(playerRace + " (Player)"), npc(npcRace + " (Boss)") // build both fighters with their names
     {
         equipFighter(player, playerRace); // Gives the player and enemy their race items
-        equipFighter(npc, npcRace);
+        equipFighter(npc, npcRace); 
+        player.setPosition(0, 0); // set the collider position to 0, 0 as default for player
+        npc.setPosition(30, 0); // set the collider position to 0, 0 as default for npc
     }
 
     void gameLoop() // continously runs until one fighter is dead
@@ -101,6 +103,9 @@ public:
         while (!winner) // while there is no winner
         {
             std::cout << "--- Round " << round++ << " ---" << std::endl;
+
+            std::cout << "Distance Apart: " << npc.getX() - player.getX() << " | Touching: " << (player.isTouching(&npc) ? "yes" : "no") << std::endl; 
+            // Display Distance apart and isTouching to the player each round
 
             for (int i = 0; i < 2 && !winner; ++i) // each fighter takes one turn and if there is a winner, the for is called off early
             {

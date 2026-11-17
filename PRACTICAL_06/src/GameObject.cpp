@@ -90,3 +90,17 @@ void GameObject::takeDamage(int damage)
     }
     std::cout << name << " takes " << damage << " damage. Health: " << health << std::endl; // announces damage taken and the players current health
 }
+
+void GameObject::setPosition(float x, float y) // moves the fighter
+{
+    collider.setPosition(x, y); // the fighets in its colliders centre
+}
+
+float GameObject::getX() const { return collider.getX(); } // x position coming from the collider
+float GameObject::getY() const { return collider.getY(); } // y position coming from the collider
+
+bool GameObject::isTouching(GameObject *other) // checks whether two fighters are overlapping
+{
+    return collider.circle_to_circle(&collider, &other->collider);
+    // run the circle test on this fighters collider and the others's
+}
