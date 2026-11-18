@@ -115,4 +115,20 @@ void TestCollisions(void)
 
 	TraceLog(LOG_INFO, "Capsule-Capsule (overlapping ?): %s",
 		c2CapsuletoCapsule(capA, capB) ? "PASS" : "FAIL");
+
+
+	// These are the ray collision tests
+	// starts at 0, 100 and travels for 200 units	
+	c2Ray testRay = {{0, 100}, {1, 0}, 200};
+
+	// the ray passes straight through this testBox so we expect a PASS here
+	c2AABB testBox = {{50, 50}, {150, 150}};
+	c2Raycast boxOut;
+	TraceLog(LOG_INFO, "Ray-AABB (hit ?): %#s", c2RaytoAABB(testRay, testBox, &boxOut) ? "PASS" : "FAIL");
+
+	// Ray to capsule
+	// this line crosses near the ray, we expect a pass here too
+	c2Capsule testCap = {{50, 50}, {150, 150}, 10.0f};
+	c2Raycast capOut;
+	TraceLog(LOG_INFO, "Ray-Capsule (hit ?): %s", c2RaytoCapsule(testRay, testCap, &capOut) ? "PASS" : "FAIL");
 }
