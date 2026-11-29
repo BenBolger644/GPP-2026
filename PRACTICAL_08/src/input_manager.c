@@ -32,16 +32,17 @@ Command PollInput()
     if (IsKeyPressed(KEY_LEFT_CONTROL))
         command |= DASH;
 
-    #define DOUBLE_TAP_WINDOW 0.3
+    #define DOUBLE_TAP_WINDOW 0.3 // Two taps count as a double tap if within 0.3 seconds of eachother
 
-    static double lastDPressTime = -1.0;
-    if (IsKeyPressed(KEY_D))
+    static double lastDPressTime = -1.0; // Starting value used only for when it first runs
+    // makes it impossible for the first D press to acciddntly start as a double
+    if (IsKeyPressed(KEY_D)) // OnKeyPressed so that it only triggers once per press
     {
-        double now = GetTime();
-        if (now - lastDPressTime <= DOUBLE_TAP_WINDOW)
+        double now = GetTime(); // Raylib function returning seconds elapsed since the game started
+        if (now - lastDPressTime <= DOUBLE_TAP_WINDOW) // How many seconds have passed since the previous D press
         {
-            command |= DODGE;
-            lastDPressTime = -1.0f;
+            command |= DODGE; // shorthand for command = command | DODGE
+            lastDPressTime = -1.0f; // Reset back to the impossible starting value
         }
         else
         {

@@ -139,7 +139,7 @@ void JumpFire(Player *player, float deltaTime)
 void DashFire(Player *player, float deltaTime)
 {
 	(void)deltaTime;
-	player->x += player->facing.x * DASH_DISTANCE;
+	player->x += player->facing.x * DASH_DISTANCE; // scales the fixed dash distance by the direction last faced
 	player->y += player->facing.y * DASH_DISTANCE;
 	player->color = ORANGE;
 	ClampPlayerOnScreen(player);
