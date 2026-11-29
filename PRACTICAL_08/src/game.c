@@ -11,7 +11,8 @@ void InitGame(GameData *data)
 		100.0f,				   // Speed
 		100,				   // Health
 		0.0f,				   // Breath timer accumulator
-		GREEN				   // Color
+		GREEN,				   // Color
+		{0, 1}				   // Start facing downwards
 	};
 
 	// Set player

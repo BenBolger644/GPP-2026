@@ -29,6 +29,8 @@ Command PollInput()
         command |= FIRE;
     if (IsKeyPressed(KEY_LEFT_SHIFT))
         command |= DODGE;
+    if (IsKeyPressed(KEY_LEFT_CONTROL))
+        command |= DASH;
 
     // Controller Input
     if (IsGamepadAvailable(0))
@@ -46,6 +48,8 @@ Command PollInput()
             command |= JUMP;
         if (GetGamepadAxisMovement(0, GAMEPAD_AXIS_RIGHT_TRIGGER) > 0.5f)
             command |= FIRE;
+        if (IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_LEFT))
+            command |= DASH;
 
     }
 

@@ -8,6 +8,7 @@
 #define JUMP_HEIGHT 150.0f		// pixels, once per jump
 #define RECOIL_SPEED 180.0f		// pixels per second while firing
 #define DODGE_DISTANCE 100.0f   // pixels travelled per dodge
+#define DASH_DISTANCE 150.0f    // pixels travelled per dash
 
 // Keep player in screen bounds
 void ClampPlayerOnScreen(Player *player)
@@ -40,6 +41,7 @@ void MoveUp(Player *player, float deltaTime)
 {
 	// Simple move up
 	player->y -= player->speed * deltaTime;
+	player->facing = (Vector2){ 0, -1}; // Records the direction facing for DASH
 	player->color = GREEN; // Change color to default color
 	ClampPlayerOnScreen(player);
 }
@@ -51,6 +53,16 @@ void Dodge(Player *player, float deltaTime)
 	player->color = PURPLE; // Changes colour to indicate dodging
 	ClampPlayerOnScreen(player); // Keeps the player on screen
 	TraceLog(LOG_INFO, "Player dodged to position (%.0f, %.0f)", player->x, player->y);
+}
+
+void Dash(Player *player, float deltaTime)
+{
+	(void)deltaTime;
+	player->x += player->facing.x * DASH_DISTANCE;
+	player->y += player->facing.y * DASH_DISTANCE;
+	player->color = SKYBLUE; // Change color to indicate dashing
+	ClampPlayerOnScreen(player);
+	TraceLog(LOG_INFO, "Player dashed to position (%.0f, %.0f)", player->x, player->y);
 }
 
 // Move up and Fire
@@ -68,6 +80,7 @@ void MoveDown(Player *player, float deltaTime)
 {
 	// Simple move down
 	player->y += player->speed * deltaTime;
+	player->facing = (Vector2){ 0, 1}; // Records the direction facing for DASH
 	player->color = GREEN; // Change color to default color
 	ClampPlayerOnScreen(player);
 }
@@ -77,6 +90,7 @@ void MoveLeft(Player *player, float deltaTime)
 {
 	// Simple move left
 	player->x -= player->speed * deltaTime;
+	player->facing = (Vector2){-1, 0}; // Records the direction facing for DASH
 	player->color = GREEN; // Change color to default color
 	ClampPlayerOnScreen(player);
 }
@@ -85,6 +99,7 @@ void MoveRight(Player *player, float deltaTime)
 {
 	// Simple move right
 	player->x += player->speed * deltaTime;
+	player->facing = (Vector2){1, 0}; // Records the direction facing for DASH
 	player->color = GREEN; // Change color to default color
 	ClampPlayerOnScreen(player);
 }

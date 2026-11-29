@@ -18,7 +18,8 @@ typedef enum
 	JUMP 			= 1 << 4,	// Binary: 010000
 	FIRE 			= 1 << 5,	// Binary: 100000
 	DODGE			= 1 << 6,	// Binary: 1000000
-	COUNT			= 7 // Total number of commands
+	DASH			= 1 << 7,   // Binary: 10000000
+	COUNT			= 8 // Total number of commands
 } Command;
 
 // Function to execute a command

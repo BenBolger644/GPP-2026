@@ -23,6 +23,12 @@ void ExecuteCommand(Command command, Player *player, float deltaTime)
     if (IsCommandActive(command, MOVE_RIGHT))
         MoveRight(player, deltaTime);
 
+    if (IsCommandActive(command, DODGE))
+        Dodge(player, deltaTime);
+            
+    if (IsCommandActive(command, DASH))
+        Dash(player, deltaTime);
+
     // Handle combined commands (combos)
     // Combined MOVE UP AND FIRE
     if (IsCommandActive(command, MOVE_UP) && IsCommandActive(command, FIRE))
@@ -50,8 +56,6 @@ void ExecuteCommand(Command command, Player *player, float deltaTime)
         {
             Fire(player, deltaTime);
         }
-        if (IsCommandActive(command, DODGE))
-            Dodge(player, deltaTime);
 
     }
 }

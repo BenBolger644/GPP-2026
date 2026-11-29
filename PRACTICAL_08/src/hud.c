@@ -53,4 +53,5 @@ void DrawHud(const Hud *hud)
     DrawActiveCommand(hud->lastCommand, JUMP, "JUMP", &y, DARKGREEN);
     DrawActiveCommand(hud->lastCommand, FIRE, "FIRE", &y, RED);
     DrawActiveCommand(hud->lastCommand, DODGE, "DODGE", &y, PURPLE);
+    DrawActiveCommand(hud->lastCommand, DASH, "DASH", &y, YELLOW);
 }
