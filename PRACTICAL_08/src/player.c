@@ -6,7 +6,7 @@
 #include "player.h"
 
 #define JUMP_HEIGHT 150.0f		// pixels, once per jump
-#define RECOIL_SPEED 180.0f		// pixels per second while firing
+#define RECOIL_SPEED 40.0f		// pixels per second while firing (Changed so that FIRE & MOVE RIGHT being used at the same time can be seen clearly)
 #define DODGE_DISTANCE 100.0f   // pixels travelled per dodge
 #define DASH_DISTANCE 150.0f    // pixels travelled per dash
 
