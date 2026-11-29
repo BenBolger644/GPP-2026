@@ -19,6 +19,7 @@ typedef struct
 {
     Player player;
     Hud hud;
+    Score score;
     Mediator *mediator;
     Command activeCommand;
 } GameData;

@@ -20,9 +20,10 @@ void InitGame(GameData *data)
 
 	// Initialise HUD
 	InitHud(&data->hud);
+	InitScore(&data->score);
 
 	// Create Mediator: it connects the player and the HUD
-	data->mediator = CreateMediator(&data->player, &data->hud);
+	data->mediator = CreateMediator(&data->player, &data->hud, &data->score);
 	data->activeCommand = NONE;
 
 	// Initialise Input Manage
@@ -47,6 +48,8 @@ void DrawGame(const GameData *data)
 
 	// Drawing HUD
 	DrawHud(&data->hud);
+
+	DrawScore(&data->score);
 }
 
 // Close Game and free resources
