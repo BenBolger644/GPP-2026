@@ -7,6 +7,7 @@
 
 #define JUMP_HEIGHT 150.0f		// pixels, once per jump
 #define RECOIL_SPEED 180.0f		// pixels per second while firing
+#define DODGE_DISTANCE 100.0f   // pixels travelled per dodge
 
 // Keep player in screen bounds
 void ClampPlayerOnScreen(Player *player)
@@ -41,6 +42,15 @@ void MoveUp(Player *player, float deltaTime)
 	player->y -= player->speed * deltaTime;
 	player->color = GREEN; // Change color to default color
 	ClampPlayerOnScreen(player);
+}
+
+void Dodge(Player *player, float deltaTime)
+{
+	(void)deltaTime;
+	player->x -= DODGE_DISTANCE;
+	player->color = PURPLE; // Changes colour to indicate dodging
+	ClampPlayerOnScreen(player); // Keeps the player on screen
+	TraceLog(LOG_INFO, "Player dodged to position (%.0f, %.0f)", player->x, player->y);
 }
 
 // Move up and Fire

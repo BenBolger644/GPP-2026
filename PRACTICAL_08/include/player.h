@@ -25,6 +25,7 @@ void MoveRight(Player *player, float deltaTime);
 
 void Jump(Player *player, float deltaTime);
 void Fire(Player *player, float deltaTime);
+void Dodge(Player *player, float deltaTime);
 
 void JumpFire(Player *player, float deltaTime);
 void MoveUpFire(Player *player, float deltaTime);

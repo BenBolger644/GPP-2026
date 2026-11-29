@@ -27,6 +27,8 @@ Command PollInput()
         command |= JUMP;
     if (IsMouseButtonDown(MOUSE_LEFT_BUTTON))
         command |= FIRE;
+    if (IsKeyPressed(KEY_LEFT_SHIFT))
+        command |= DODGE;
 
     // Controller Input
     if (IsGamepadAvailable(0))

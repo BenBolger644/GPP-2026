@@ -29,7 +29,6 @@ void ExecuteCommand(Command command, Player *player, float deltaTime)
     {
         MoveUpFire(player, deltaTime);
     }
-
     // Combined JUMP AND FIRE (if not MOVE_UP & FIRE)
     else if (IsCommandActive(command, JUMP) && IsCommandActive(command, FIRE))
     {
@@ -51,6 +50,9 @@ void ExecuteCommand(Command command, Player *player, float deltaTime)
         {
             Fire(player, deltaTime);
         }
+        if (IsCommandActive(command, DODGE))
+            Dodge(player, deltaTime);
+
     }
 }
 
