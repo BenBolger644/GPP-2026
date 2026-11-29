@@ -40,6 +40,10 @@ void ExecuteCommand(Command command, Player *player, float deltaTime)
     {
         JumpFire(player, deltaTime);
     }
+    else if (IsCommandActive(command, DASH) && IsCommandActive(command, FIRE))
+    {
+        DashFire(player, deltaTime);
+    }
     
     // Handle individual commands such as MOVE UP, JUMP, FIRE after combos
     else

@@ -32,6 +32,23 @@ Command PollInput()
     if (IsKeyPressed(KEY_LEFT_CONTROL))
         command |= DASH;
 
+    #define DOUBLE_TAP_WINDOW 0.3
+
+    static double lastDPressTime = -1.0;
+    if (IsKeyPressed(KEY_D))
+    {
+        double now = GetTime();
+        if (now - lastDPressTime <= DOUBLE_TAP_WINDOW)
+        {
+            command |= DODGE;
+            lastDPressTime = -1.0f;
+        }
+        else
+        {
+            lastDPressTime = now;
+        }
+    }
+
     // Controller Input
     if (IsGamepadAvailable(0))
     {

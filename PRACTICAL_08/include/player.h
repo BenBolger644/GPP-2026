@@ -31,6 +31,7 @@ void Dash(Player *player, float deltaTime);
 
 void JumpFire(Player *player, float deltaTime);
 void MoveUpFire(Player *player, float deltaTime);
+void DashFire(Player *player, float deltaTime);
 
 void ClampPlayerOnScreen(Player *player); // Player stays within screen bounds
 

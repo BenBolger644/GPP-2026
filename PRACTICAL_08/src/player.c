@@ -135,3 +135,13 @@ void JumpFire(Player *player, float deltaTime)
 	ClampPlayerOnScreen(player);
 	TraceLog(LOG_INFO, "Player jumped and fired at position (%.0f, %.0f)", player->x, player->y);
 }
+
+void DashFire(Player *player, float deltaTime)
+{
+	(void)deltaTime;
+	player->x += player->facing.x * DASH_DISTANCE;
+	player->y += player->facing.y * DASH_DISTANCE;
+	player->color = ORANGE;
+	ClampPlayerOnScreen(player);
+	TraceLog(LOG_INFO, "Player dash-fired to position (%.0f, %.0f)", player->x, player->y);
+}
