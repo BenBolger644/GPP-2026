@@ -1,11 +1,8 @@
-#include "gameobject.h"
+#include "../include/gameobject.h"
 
 // Initializes a GameObject with default values and assigns a name
 void InitGameObject(GameObject *obj, const char *name)
 {
-    // Start from all zeros: malloc leaves garbage in fields like isColliding and timer
-    memset(obj, 0, sizeof(GameObject));
-
     // Set the GameObject's name
     obj->name = name;
 
@@ -15,19 +12,6 @@ void InitGameObject(GameObject *obj, const char *name)
 
     // Set the initial health to 100
     obj->health = 100;
-}
-
-// Keep on screen
-void ClampGameObjectOnScreen(GameObject *obj)
-{
-	if (obj->x < obj->r)
-		obj->x = obj->r;
-	if (obj->x > SCREEN_WIDTH - obj->r)
-		obj->x = SCREEN_WIDTH - obj->r;
-	if (obj->y < obj->r)
-		obj->y = obj->r;
-	if (obj->y > SCREEN_HEIGHT - obj->r)
-		obj->y = SCREEN_HEIGHT - obj->r;
 }
 
 // Frees memory associated with a GameObject, including state configurations

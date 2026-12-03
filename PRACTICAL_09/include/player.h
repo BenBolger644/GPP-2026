@@ -13,64 +13,84 @@
 typedef struct
 {
     GameObject base; // The base game object (inherits from GameObject)
-    float stamina;   // The player's stamina (could affect actions like moving, firing)
+    float stamina;   // The player's stamina (could affect actions like running, attacking)
     float mana;      // The player's mana (could affect magic abilities or special moves)
 } Player;
 
 // Initialize a new Player with a given name (returns a pointer to the Player)
-Player *InitPlayer(const char *name, float x, float y, int r);
+Player *InitPlayer(const char *name);
 
 // Initialize the finite state machine (FSM) for the Player (sets up the player's states)
-void InitPlayerFSM(GameObject *object);
+void InitPlayerFSM(GameObject *obj);
 
 // Player-specific behaviors for different states
 
 // Handle events in the idle state (when the player is not performing any action)
-void PlayerIdleHandleEvent(GameObject *objectect, Event event, float deltaTime);
+void PlayerIdleHandleEvent(GameObject *obj, Event event);
 
 // State transition functions for idle state
-void PlayerEnterIdle(GameObject *object, float deltaTime);  // Called when entering the idle state
-void PlayerUpdateIdle(GameObject *object, float deltaTime); // Called to update the player's behavior while idle
-void PlayerExitIdle(GameObject *object, float deltaTime);   // Called when exiting the idle state
+void PlayerEnterIdle(GameObject *obj);  // Called when entering the idle state
+void PlayerUpdateIdle(GameObject *obj); // Called to update the player's behavior while idle
+void PlayerExitIdle(GameObject *obj);   // Called when exiting the idle state
 
-// Handle events in the moving state (when the player is moving)
-void PlayerMovingHandleEvent(GameObject *object, Event event, float deltaTime);
+// Handle events in the walking state (when the player is walking)
+void PlayerWalkingHandleEvent(GameObject *obj, Event event);
 
-// State transition functions for moving state
-void PlayerEnterMoving(GameObject *object, float deltaTime);  // Called when entering the moving state
-void PlayerUpdateMoving(GameObject *object, float deltaTime); // Called to update the player's behavior while moving
-void PlayerExitMoving(GameObject *object, float deltaTime);   // Called when exiting the moving state
+// State transition functions for walking state
+void PlayerEnterWalking(GameObject *obj);  // Called when entering the walking state
+void PlayerUpdateWalking(GameObject *obj); // Called to update the player's behavior while walking
+void PlayerExitWalking(GameObject *obj);   // Called when exiting the walking state
 
-// Handle events in the Firing state (when the player is Firing)
-void PlayerFiringHandleEvent(GameObject *object, Event event, float deltaTime);
+// Handle events in the attacking state (when the player is attacking)
+void PlayerAttackingHandleEvent(GameObject *obj, Event event);
 
-// State transition functions for Firing state
-void PlayerEnterFiring(GameObject *object, float deltaTime);  // Called when entering the Firing state
-void PlayerUpdateFiring(GameObject *object, float deltaTime); // Called to update the player's behavior while Firing
-void PlayerExitFiring(GameObject *object, float deltaTime);   // Called when exiting the Firing state
+// State transition functions for attacking state
+void PlayerEnterAttacking(GameObject *obj);  // Called when entering the attacking state
+void PlayerUpdateAttacking(GameObject *obj); // Called to update the player's behavior while attacking
+void PlayerExitAttacking(GameObject *obj);   // Called when exiting the attacking state
 
-// Handle events in the Jumping state (when the player is Jumping)
-void PlayerJumpingHandleEvent(GameObject *object, Event event, float deltaTime);
+// Handle events in the shielding state (when the player is defending with a shield)
+void PlayerShieldingHandleEvent(GameObject *obj, Event event);
 
-// State transition functions for Jumping state
-void PlayerEnterJumping(GameObject *object, float deltaTime);  // Called when entering the Jumping state
-void PlayerUpdateJumping(GameObject *object, float deltaTime); // Called to update the player's behavior while Jumping
-void PlayerExitJumping(GameObject *object, float deltaTime);   // Called when exiting the Jumping state
+// State transition functions for shielding state
+void PlayerEnterShielding(GameObject *obj);  // Called when entering the shielding state
+void PlayerUpdateShielding(GameObject *obj); // Called to update the player's behavior while shielding
+void PlayerExitShielding(GameObject *obj);   // Called when exiting the shielding state
 
 // Handle events in the die state (when the player dies)
-void PlayerDieHandleEvent(GameObject *object, Event event, float deltaTime);
+void PlayerDieHandleEvent(GameObject *obj, Event event);
 
 // State transition functions for die state
-void PlayerEnterDie(GameObject *object, float deltaTime);  // Called when entering the die state
-void PlayerUpdateDie(GameObject *object, float deltaTime); // Called to update the player's behavior while dead
-void PlayerExitDie(GameObject *object, float deltaTime);   // Called when exiting the dead state
+void PlayerEnterDie(GameObject *obj);  // Called when entering the die state
+void PlayerUpdateDie(GameObject *obj); // Called to update the player's behavior while dead
+void PlayerExitDie(GameObject *obj);   // Called when exiting the dead state
 
 // Handle events in the respawn state (when the player respawns)
-void PlayerRespawnHandleEvent(GameObject *object, Event event, float deltaTime);
+void PlayerRespawnHandleEvent(GameObject *obj, Event event);
 
 // State transition functions for respawn state
-void PlayerEnterRespawn(GameObject *object, float deltaTime);  // Called when entering the respawn state
-void PlayerUpdateRespawn(GameObject *object, float deltaTime); // Called to update the player's behavior while respawning
-void PlayerExitRespawn(GameObject *object, float deltaTime);   // Called when exiting the respawn
+void PlayerEnterRespawn(GameObject *obj);  // Called when entering the respawn state
+void PlayerUpdateRespawn(GameObject *obj); // Called to update the player's behavior while respawning
+void PlayerExitRespawn(GameObject *obj);   // Called when exiting the respawn
 
+void PlayerCrouchHandleEvent(GameObject *obj, Event event);
+
+// State transition functions for crouch state
+void PlayerEnterCrouch(GameObject *obj);  // Called when entering the crouch state
+void PlayerUpdateCrouch(GameObject *obj); // Called to update the player's behavior while crouching
+void PlayerExitCrouch(GameObject *obj);   // Called when exiting the crouch
+
+void PlayerJumpHandleEvent(GameObject *obj, Event event);
+
+// State transition functions for jump state
+void PlayerEnterJump(GameObject *obj);  // Called when entering the jump state
+void PlayerUpdateJump(GameObject *obj); // Called to update the player's behavior while jumping
+void PlayerExitJump(GameObject *obj);   // Called when exiting the jump
+
+void PlayerRunHandleEvent(GameObject *obj, Event event);
+
+// State transition functions for run state
+void PlayerEnterRun(GameObject *obj);  // Called when entering the run state
+void PlayerUpdateRun(GameObject *obj); // Called to update the player's behavior while running
+void PlayerExitRun(GameObject *obj);   // Called when exiting the run
 #endif

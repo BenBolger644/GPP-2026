@@ -1,0 +1,13 @@
+{
+    "files.associations": {
+        "aimanager.h": "c",
+        "command.h": "c",
+        "events.h": "c",
+        "fsm.h": "c",
+        "gameobject.h": "c",
+        "inputmanager.h": "c",
+        "mediator.h": "c",
+        "npc.h": "c",
+        "player.h": "c"
+    }
+}

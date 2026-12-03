@@ -1,497 +1,562 @@
-#include "player.h"
+#include "../include/player.h"
 
-Player *InitPlayer(const char *name, float x, float y, int r)
+Player *InitPlayer(const char *name)
 {
-	Player *player = (Player *)malloc(sizeof(Player));
-	if (!player)
-	{
-		fprintf(stderr, "Failed to allocate player\n");
-		exit(1);
-	}
+    Player *player = (Player *)malloc(sizeof(Player));
+    if (!player)
+    {
+        fprintf(stderr, "Failed to allocate player\n");
+        exit(1);
+    }
 
-	InitGameObject(&player->base, name);
+    InitGameObject(&player->base, name);
 
-	// Set Position
-	player->base.x = x;
-	player->base.y = y;
-	player->base.r = r;
-	player->base.color = GRAY;
+    player->stamina = 100.0f;
+    player->mana = 100.0f;
 
-	player->stamina = 100.0f;
-	player->mana = 100.0f;
+    InitPlayerFSM(&player->base);
 
-	InitPlayerFSM(&player->base);
-
-	// Run the Entry of the starting state (Idle), so it is set up like any other state
-	player->base.stateConfigs[STATE_IDLE].Entry(&player->base, 0.0f);
-
-	return player;
+    return player;
 }
 
-void InitPlayerFSM(GameObject *object)
+void InitPlayerFSM(GameObject *obj)
 {
-	object->stateConfigs = (StateConfig *)malloc(sizeof(StateConfig) * STATE_COUNT);
-	if (!object->stateConfigs)
-	{
-		fprintf(stderr, "Failed to allocate state configs\n");
-		exit(1);
-	}
+    obj->stateConfigs = (StateConfig *)malloc(sizeof(StateConfig) * STATE_COUNT);
+    if (!obj->stateConfigs)
+    {
+        fprintf(stderr, "Failed to allocate state configs\n");
+        exit(1);
+    }
 
-	// ---- STATE_IDLE state configuration ----
-	// Define valid transitions from STATE_IDLE
-	State idleValidTransitions[] = {STATE_MOVING, STATE_FIRING, STATE_JUMPING, STATE_DEAD};
+    // ---- STATE_IDLE state configuration ----
+    // Define valid transitions from STATE_IDLE
+    State idleValidTransitions[] = {STATE_WALKING, STATE_SHIELD, STATE_CROUCH, STATE_JUMP, STATE_RUN, STATE_DEAD};
 
-	// Set up the state configuration for STATE_IDLE
-	object->stateConfigs[STATE_IDLE].name = "Player_Idle";
-	object->stateConfigs[STATE_IDLE].HandleEvent = PlayerIdleHandleEvent;
-	object->stateConfigs[STATE_IDLE].Entry = PlayerEnterIdle;
-	object->stateConfigs[STATE_IDLE].Update = PlayerUpdateIdle;
-	object->stateConfigs[STATE_IDLE].Exit = PlayerExitIdle;
+    // Set up the state configuration for STATE_IDLE
+    obj->stateConfigs[STATE_IDLE].name = "Player_Idle";
+    obj->stateConfigs[STATE_IDLE].HandleEvent = PlayerIdleHandleEvent;
+    obj->stateConfigs[STATE_IDLE].Entry = PlayerEnterIdle;
+    obj->stateConfigs[STATE_IDLE].Update = PlayerUpdateIdle;
+    obj->stateConfigs[STATE_IDLE].Exit = PlayerExitIdle;
 
-	// Configure valid transitions for STATE_IDLE
-	StateTransitions(&object->stateConfigs[STATE_IDLE], idleValidTransitions, sizeof(idleValidTransitions) / sizeof(State));
+    // Configure valid transitions for STATE_IDLE
+    StateTransitions(&obj->stateConfigs[STATE_IDLE], idleValidTransitions, sizeof(idleValidTransitions) / sizeof(State));
 
-	// ---- STATE_MOVING state configuration ----
-	// Define valid transitions from STATE_MOVING
-	State movingValidTransitions[] = {STATE_IDLE, STATE_FIRING, STATE_DEAD};
+    // ---- STATE_WALKING state configuration ----
+    // Define valid transitions from STATE_WALKING
+    State walkingValidTransitions[] = {STATE_IDLE, STATE_ATTACKING, STATE_DEAD};
 
-	// Set up the state configuration for STATE_MOVING
-	object->stateConfigs[STATE_MOVING].name = "Player_Moving";
-	object->stateConfigs[STATE_MOVING].HandleEvent = PlayerMovingHandleEvent;
-	object->stateConfigs[STATE_MOVING].Entry = PlayerEnterMoving;
-	object->stateConfigs[STATE_MOVING].Update = PlayerUpdateMoving;
-	object->stateConfigs[STATE_MOVING].Exit = PlayerExitMoving;
+    // Set up the state configuration for STATE_WALKING
+    obj->stateConfigs[STATE_WALKING].name = "Player_Walking";
+    obj->stateConfigs[STATE_WALKING].HandleEvent = PlayerWalkingHandleEvent;
+    obj->stateConfigs[STATE_WALKING].Entry = PlayerEnterWalking;
+    obj->stateConfigs[STATE_WALKING].Update = PlayerUpdateWalking;
+    obj->stateConfigs[STATE_WALKING].Exit = PlayerExitWalking;
 
-	// Configure valid transitions for STATE_MOVING
-	StateTransitions(&object->stateConfigs[STATE_MOVING], movingValidTransitions, sizeof(movingValidTransitions) / sizeof(State));
+    // Configure valid transitions for STATE_WALKING
+    StateTransitions(&obj->stateConfigs[STATE_WALKING], walkingValidTransitions, sizeof(walkingValidTransitions) / sizeof(State));
 
-	// ---- STATE_FIRING state configuration ----
-	// Define valid transitions from STATE_FIRING
-	State firingValidTransitions[] = {STATE_IDLE, STATE_MOVING, STATE_DEAD};
+    // ---- STATE_ATTACKING state configuration ----
+    // Define valid transitions from STATE_ATTACKING
+    State attackValidTransitions[] = {STATE_IDLE, STATE_DEAD};
 
-	// Set up the state configuration for STATE_FIRING
-	object->stateConfigs[STATE_FIRING].name = "Player_Firing";
-	object->stateConfigs[STATE_FIRING].HandleEvent = PlayerFiringHandleEvent;
-	object->stateConfigs[STATE_FIRING].Entry = PlayerEnterFiring;
-	object->stateConfigs[STATE_FIRING].Update = PlayerUpdateFiring;
-	object->stateConfigs[STATE_FIRING].Exit = PlayerExitFiring;
+    // Set up the state configuration for STATE_ATTACKING
+    obj->stateConfigs[STATE_ATTACKING].name = "Player_Attacking";
+    obj->stateConfigs[STATE_ATTACKING].HandleEvent = PlayerAttackingHandleEvent;
+    obj->stateConfigs[STATE_ATTACKING].Entry = PlayerEnterAttacking;
+    obj->stateConfigs[STATE_ATTACKING].Update = PlayerUpdateAttacking;
+    obj->stateConfigs[STATE_ATTACKING].Exit = PlayerExitAttacking;
 
-	// Configure valid transitions for STATE_FIRING
-	StateTransitions(&object->stateConfigs[STATE_FIRING], firingValidTransitions, sizeof(firingValidTransitions) / sizeof(State));
+    // Configure valid transitions for STATE_ATTACKING
+    StateTransitions(&obj->stateConfigs[STATE_ATTACKING], attackValidTransitions, sizeof(attackValidTransitions) / sizeof(State));
 
-	// ---- STATE_JUMPING state configuration ----
-	// Define valid transitions from STATE_JUMPING
-	State jumpingValidTransitions[] = {STATE_IDLE, STATE_FIRING, STATE_DEAD};
+    // ---- STATE_SHIELD state configuration ----
+    // Define valid transitions from STATE_SHIELD
+    State sheildingValidTransitions[] = {STATE_IDLE, STATE_DEAD};
 
-	// Set up the state configuration for STATE_JUMPING
-	object->stateConfigs[STATE_JUMPING].name = "Player_Jumping";
-	object->stateConfigs[STATE_JUMPING].HandleEvent = PlayerJumpingHandleEvent;
-	object->stateConfigs[STATE_JUMPING].Entry = PlayerEnterJumping;
-	object->stateConfigs[STATE_JUMPING].Update = PlayerUpdateJumping;
-	object->stateConfigs[STATE_JUMPING].Exit = PlayerExitJumping;
+    // Set up the state configuration for STATE_SHIELD
+    obj->stateConfigs[STATE_SHIELD].name = "Player_Shielding";
+    obj->stateConfigs[STATE_SHIELD].HandleEvent = PlayerShieldingHandleEvent;
+    obj->stateConfigs[STATE_SHIELD].Entry = PlayerEnterShielding;
+    obj->stateConfigs[STATE_SHIELD].Update = PlayerUpdateShielding;
+    obj->stateConfigs[STATE_SHIELD].Exit = PlayerExitShielding;
 
-	// Configure valid transitions for STATE_JUMPING
-	StateTransitions(&object->stateConfigs[STATE_JUMPING], jumpingValidTransitions, sizeof(jumpingValidTransitions) / sizeof(State));
+    // Configure valid transitions for STATE_SHIELD
+    StateTransitions(&obj->stateConfigs[STATE_SHIELD], sheildingValidTransitions, sizeof(sheildingValidTransitions) / sizeof(State));
 
-	// ---- STATE_DEAD state configuration ----
-	// Define valid transitions from STATE_DEAD
-	State deadValidTransitions[] = {STATE_RESPAWN};
+    // ---- STATE_DEAD state configuration ----
+    // Define valid transitions from STATE_DEAD
+    State deadValidTransitions[] = {STATE_RESPAWN};
 
-	// Set up the state configuration for STATE_DEAD
-	object->stateConfigs[STATE_DEAD].name = "Player_Dead";
-	object->stateConfigs[STATE_DEAD].HandleEvent = PlayerDieHandleEvent;
-	object->stateConfigs[STATE_DEAD].Entry = PlayerEnterDie;
-	object->stateConfigs[STATE_DEAD].Update = PlayerUpdateDie;
-	object->stateConfigs[STATE_DEAD].Exit = PlayerExitDie;
+    // Set up the state configuration for STATE_DEAD
+    obj->stateConfigs[STATE_DEAD].name = "Player_Dead";
+    obj->stateConfigs[STATE_DEAD].HandleEvent = PlayerDieHandleEvent;
+    obj->stateConfigs[STATE_DEAD].Entry = PlayerEnterDie;
+    obj->stateConfigs[STATE_DEAD].Update = PlayerUpdateDie;
+    obj->stateConfigs[STATE_DEAD].Exit = PlayerExitDie;
 
-	// Configure valid transitions for STATE_DEAD
-	StateTransitions(&object->stateConfigs[STATE_DEAD], deadValidTransitions, sizeof(deadValidTransitions) / sizeof(State));
+    // Configure valid transitions for STATE_DEAD
+    StateTransitions(&obj->stateConfigs[STATE_DEAD], deadValidTransitions, sizeof(deadValidTransitions) / sizeof(State));
 
-	// ---- STATE_RESPAWN state configuration ----
-	// Define valid transitions from STATE_RESPAWN
-	State respawnValidTransitions[] = {STATE_IDLE};
+    // ---- STATE_RESPAWN state configuration ----
+    // Define valid transitions from STATE_RESPAWN
+    State respawnValidTransitions[] = {STATE_IDLE};
 
-	// Set up the state configuration for STATE_RESPAWN
-	object->stateConfigs[STATE_RESPAWN].name = "Player_Respawn";
-	object->stateConfigs[STATE_RESPAWN].HandleEvent = PlayerRespawnHandleEvent;
-	object->stateConfigs[STATE_RESPAWN].Entry = PlayerEnterRespawn;
-	object->stateConfigs[STATE_RESPAWN].Update = PlayerUpdateRespawn;
-	object->stateConfigs[STATE_RESPAWN].Exit = PlayerExitRespawn;
+    // Set up the state configuration for STATE_RESPAWN
+    obj->stateConfigs[STATE_RESPAWN].name = "Player_Respawn";
+    obj->stateConfigs[STATE_RESPAWN].HandleEvent = PlayerRespawnHandleEvent;
+    obj->stateConfigs[STATE_RESPAWN].Entry = PlayerEnterRespawn;
+    obj->stateConfigs[STATE_RESPAWN].Update = PlayerUpdateRespawn;
+    obj->stateConfigs[STATE_RESPAWN].Exit = PlayerExitRespawn;
 
-	// Configure valid transitions for STATE_RESPAWN
-	StateTransitions(&object->stateConfigs[STATE_RESPAWN], respawnValidTransitions, sizeof(respawnValidTransitions) / sizeof(State));
+    // Configure valid transitions for STATE_RESPAWN
+    StateTransitions(&obj->stateConfigs[STATE_RESPAWN], respawnValidTransitions, sizeof(respawnValidTransitions) / sizeof(State));
+
+    // ---- STATE_CROUCH state configuration ----
+    // Define valid transitions from STATE_CROUCH
+    State crouchValidTransitions[] = {STATE_IDLE, STATE_DEAD};
+
+    // Set up the state configuration for STATE_CROUCH
+    obj->stateConfigs[STATE_CROUCH].name = "Player_Crouch";
+    obj->stateConfigs[STATE_CROUCH].HandleEvent = PlayerCrouchHandleEvent;
+    obj->stateConfigs[STATE_CROUCH].Entry = PlayerEnterCrouch;
+    obj->stateConfigs[STATE_CROUCH].Update = PlayerUpdateCrouch;
+    obj->stateConfigs[STATE_CROUCH].Exit = PlayerExitCrouch;
+
+    // Configure valid transitions for STATE_CROUCH
+    StateTransitions(&obj->stateConfigs[STATE_CROUCH], crouchValidTransitions, sizeof(crouchValidTransitions) / sizeof(State));
+
+    // ---- STATE_JUMP state configuration ----
+    // Define valid transitions from STATE_JUMP
+    State jumpValidTransitions[] = {STATE_IDLE, STATE_DEAD};
+
+    // Set up the state configuration for STATE_JUMP
+    obj->stateConfigs[STATE_JUMP].name = "Player_Jump";
+    obj->stateConfigs[STATE_JUMP].HandleEvent = PlayerJumpHandleEvent;
+    obj->stateConfigs[STATE_JUMP].Entry = PlayerEnterJump;
+    obj->stateConfigs[STATE_JUMP].Update = PlayerUpdateJump;
+    obj->stateConfigs[STATE_JUMP].Exit = PlayerExitJump;
+
+    // Configure valid transitions for STATE_JUMP
+    StateTransitions(&obj->stateConfigs[STATE_JUMP], jumpValidTransitions, sizeof(jumpValidTransitions) / sizeof(State));
+
+    // ---- STATE_RUN state configuration ----
+    // Define valid transitions from STATE_RUN
+    State runValidTransitions[] = {STATE_IDLE, STATE_DEAD};
+
+    // Set up the state configuration for STATE_RUN
+    obj->stateConfigs[STATE_RUN].name = "Player_Run";
+    obj->stateConfigs[STATE_RUN].HandleEvent = PlayerRunHandleEvent;
+    obj->stateConfigs[STATE_RUN].Entry = PlayerEnterRun;
+    obj->stateConfigs[STATE_RUN].Update = PlayerUpdateRun;
+    obj->stateConfigs[STATE_RUN].Exit = PlayerExitRun;
+
+    // Configure valid transitions for STATE_RUN
+    StateTransitions(&obj->stateConfigs[STATE_RUN], runValidTransitions, sizeof(runValidTransitions) / sizeof(State));
+
+
 }
 
 // Handles events for the Player when in the Idle state
-void PlayerIdleHandleEvent(GameObject *object, Event event, float deltaTime)
+void PlayerIdleHandleEvent(GameObject *obj, Event event)
 {
+    Player *player = (Player *)obj;
+    printf("\n%s Idle HandleEvent\n", obj->name);
+    printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
 
-	switch (event)
-	{
-	case EVENT_MOVE:
-		ChangeState(object, STATE_MOVING, deltaTime);
-		break;
-	case EVENT_FIRE:
-		ChangeState(object, STATE_FIRING, deltaTime);
-		break;
-	case EVENT_JUMP:
-		ChangeState(object, STATE_JUMPING, deltaTime);
-		break;
-	case EVENT_DIE:
-		ChangeState(object, STATE_DEAD, deltaTime);
-		break;
-	case EVENT_NONE:
-		object->previousState = object->currentState;
-		break;
-	// Ignore Events for other cases
-	case EVENT_RESPAWN:
-	case EVENT_COLLISION_START:
-	case EVENT_COLLISION_END:
-	case EVENT_COUNT:
-		break;
-	}
+    switch (event)
+    {
+    case EVENT_MOVE:
+        // Transition back to Idle if no specific event is triggered
+        ChangeState(obj, STATE_WALKING);
+        break;
+    case EVENT_DEFEND:
+        // Transition to Shielding state if a defend event is received
+        ChangeState(obj, STATE_SHIELD);
+        break;
+    case EVENT_DIE:
+        // Transition to Dead state if a die event is received
+        ChangeState(obj, STATE_DEAD);
+        break;
+    case EVENT_CROUCH:
+        ChangeState(obj, STATE_CROUCH);
+        break;
+    case EVENT_JUMP:
+        ChangeState(obj, STATE_JUMP);
+        break;
+    case EVENT_RUN:
+        ChangeState(obj, STATE_RUN);
+        break;
+    case EVENT_NONE:
+        obj->previousState = obj->currentState;
+        break;
+    // Ignore Events for other cases
+    case EVENT_ATTACK:
+    case EVENT_RESPAWN:
+    case EVENT_COUNT:
+        break;
+    }
 }
 
-// Handles events for the Player when in the moving state
-void PlayerMovingHandleEvent(GameObject *object, Event event, float deltaTime)
+// Handles events for the Player when in the Walking state
+void PlayerWalkingHandleEvent(GameObject *obj, Event event)
 {
+    Player *player = (Player *)obj;
+    printf("%s Walking HandleEvent\n", obj->name);
+    printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
 
-	switch (event)
-	{
-	case EVENT_NONE:
-		ChangeState(object, STATE_IDLE, deltaTime);
-		break;
-	case EVENT_JUMP:
-		ChangeState(object, STATE_JUMPING, deltaTime);
-		break;
-	case EVENT_FIRE:
-		ChangeState(object, STATE_FIRING, deltaTime);
-		break;
-	case EVENT_DIE:
-		ChangeState(object, STATE_DEAD, deltaTime);
-		break;
-	// Ignore Events for other cases
-	case EVENT_MOVE:
-	case EVENT_RESPAWN:
-	case EVENT_COLLISION_START:
-	case EVENT_COLLISION_END:
-	case EVENT_COUNT:
-		break;
-	}
+    switch (event)
+    {
+    case EVENT_NONE:
+        // Transition back to Idle if no specific event is triggered
+        ChangeState(obj, STATE_IDLE);
+        break;
+    case EVENT_ATTACK:
+        // Transition to Attacking state if an attack event is received
+        ChangeState(obj, STATE_ATTACKING);
+        break;
+    case EVENT_DIE:
+        // Transition to Dead state if a die event is received
+        ChangeState(obj, STATE_DEAD);
+        break;
+    // Ignore Events for other cases
+    case EVENT_MOVE:
+    case EVENT_DEFEND:
+    case EVENT_RESPAWN:
+    case EVENT_CROUCH:
+    case EVENT_JUMP:
+    case EVENT_RUN:
+    case EVENT_COUNT:
+        break;
+    }
 }
 
-// Handles events for the Player when in the Firing state
-void PlayerFiringHandleEvent(GameObject *object, Event event, float deltaTime)
+// Handles events for the Player when in the Attacking state
+void PlayerAttackingHandleEvent(GameObject *obj, Event event)
 {
+    Player *player = (Player *)obj;
+    printf("\n%s Attacking HandleEvent\n", obj->name);
+    printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
 
-	switch (event)
-	{
-	case EVENT_DIE:
-		// Transition to Dead state if a die event is received
-		ChangeState(object, STATE_DEAD, deltaTime);
-		break;
-	// Ignore Events for other cases
-	case EVENT_NONE:
-	case EVENT_MOVE:
-	case EVENT_FIRE:
-	case EVENT_JUMP:
-	case EVENT_RESPAWN:
-	case EVENT_COLLISION_START:
-	case EVENT_COLLISION_END:
-	case EVENT_COUNT:
-		break;
-	}
+    switch (event)
+    {
+    case EVENT_NONE:
+        // Transition back to Idle if no specific event is triggered
+        ChangeState(obj, STATE_IDLE);
+        break;
+    case EVENT_DIE:
+        // Transition to Dead state if a die event is received
+        ChangeState(obj, STATE_DEAD);
+        break;
+    // Ignore Events for other cases
+    case EVENT_MOVE:
+    case EVENT_ATTACK:
+    case EVENT_DEFEND:
+    case EVENT_RESPAWN:
+    case EVENT_CROUCH:
+    case EVENT_JUMP:
+    case EVENT_RUN:
+    case EVENT_COUNT:
+        break;
+    }
 }
 
-// Handles events for the Player when in the Jumping  state
-void PlayerJumpingHandleEvent(GameObject *object, Event event, float deltaTime)
+// Handles events for the Player when in the Shielding state
+void PlayerShieldingHandleEvent(GameObject *obj, Event event)
 {
+    Player *player = (Player *)obj;
+    printf("\n%s Sheilding HandleEvent\n", obj->name);
+    printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
 
-	switch (event)
-	{
-	case EVENT_DIE:
-		// Transition to Dead state if a die event is received
-		ChangeState(object, STATE_DEAD, deltaTime);
-		break;
-	// Ignore Events for other cases
-	case EVENT_NONE:
-	case EVENT_MOVE:
-	case EVENT_FIRE:
-	case EVENT_JUMP:
-	case EVENT_RESPAWN:
-	case EVENT_COLLISION_START:
-	case EVENT_COLLISION_END:
-	case EVENT_COUNT:
-		break;
-	}
+    switch (event)
+    {
+    case EVENT_NONE:
+        // Transition back to Idle if no specific event is triggered
+        ChangeState(obj, STATE_IDLE);
+        break;
+    case EVENT_DIE:
+        // Transition to Dead state if a die event is received
+        ChangeState(obj, STATE_DEAD);
+        break;
+    // Ignore Events for other cases
+    case EVENT_MOVE:
+    case EVENT_ATTACK:
+    case EVENT_DEFEND:
+    case EVENT_RESPAWN:
+    case EVENT_CROUCH:
+    case EVENT_JUMP:
+    case EVENT_RUN:
+    case EVENT_COUNT:
+        break;
+    }
+}
+
+void PlayerCrouchHandleEvent(GameObject *obj, Event event)
+{
+    switch (event)
+    {
+    case EVENT_NONE:
+        ChangeState(obj, STATE_IDLE);
+        break;
+    case EVENT_DIE:
+        ChangeState(obj, STATE_DEAD);
+        break;
+    case EVENT_MOVE:
+    case EVENT_ATTACK:
+    case EVENT_DEFEND:
+    case EVENT_RESPAWN:
+    case EVENT_CROUCH:
+    case EVENT_JUMP:
+    case EVENT_RUN:
+    case EVENT_COUNT:
+        break;
+    }
+}
+
+void PlayerJumpHandleEvent(GameObject *obj, Event event)
+{
+    switch (event)
+    {
+    case EVENT_NONE:
+        ChangeState(obj, STATE_IDLE);
+        break;
+    case EVENT_DIE:
+        ChangeState(obj, STATE_DEAD);
+        break;
+    case EVENT_MOVE:
+    case EVENT_ATTACK:
+    case EVENT_DEFEND:
+    case EVENT_RESPAWN:
+    case EVENT_CROUCH:
+    case EVENT_JUMP:
+    case EVENT_RUN:
+    case EVENT_COUNT:
+        break;
+    }
+}
+
+void PlayerRunHandleEvent(GameObject *obj, Event event)
+{
+    switch (event)
+    {
+    case EVENT_NONE:
+        ChangeState(obj, STATE_IDLE);
+        break;
+    case EVENT_DIE:
+        ChangeState(obj, STATE_DEAD);
+        break;
+    case EVENT_MOVE:
+    case EVENT_ATTACK:
+    case EVENT_DEFEND:
+    case EVENT_RESPAWN:
+    case EVENT_CROUCH:
+    case EVENT_JUMP:
+    case EVENT_RUN:
+    case EVENT_COUNT:
+        break;
+    }
 }
 
 // Handles events for the Player when in the Die state
-void PlayerDieHandleEvent(GameObject *object, Event event, float deltaTime)
+void PlayerDieHandleEvent(GameObject *obj, Event event)
 {
-	(void)object;
-	(void)deltaTime;
-	// Complete the remainder of the method
-	(void)event; // ignoring event
+    Player *player = (Player *)obj;
+    printf("\n%s Die HandleEvent\n", obj->name);
+    printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
+    // Complete the remainder of the method
+    (void)event; // ignoring event
 }
 
 // Handles events for the Player when in the Respawn state
-void PlayerRespawnHandleEvent(GameObject *object, Event event, float deltaTime)
+void PlayerRespawnHandleEvent(GameObject *obj, Event event)
 {
-	(void)object;
-	(void)deltaTime;
-	// Complete the remainder of the method
-	(void)event; // ignoring event
+    Player *player = (Player *)obj;
+    printf("\n%s Die HandleEvent\n", obj->name);
+    printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
+    // Complete the remainder of the method
+    (void)event; // ignoring event
 }
 
-void PlayerEnterIdle(GameObject *object, float deltaTime)
+void PlayerEnterIdle(GameObject *obj)
 {
-	(void)deltaTime;
-	Player *player = (Player *)object;
-	printf("\n%s -> ENTER -> Idle\n", object->name);
-	printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
-	// Complete the remainder of the method
-	player->base.timer = 0.0f;
-	player->base.color = DARKGREEN;
-	player->base.r = DEFAULT_GAMEOBJECT_RADIUS;
+    Player *player = (Player *)obj;
+    printf("\n%s -> ENTER -> Idle\n", obj->name);
+    printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
+    // Complete the remainder of the method
 }
 
-void PlayerUpdateIdle(GameObject *object, float deltaTime)
+void PlayerUpdateIdle(GameObject *obj)
 {
-	Player *player = (Player *)object;
-	// Complete the remainder of the method
-
-	player->base.timer += deltaTime;
-
-	// Make Player Breath
-	float wave = sinf(player->base.timer * 4.0f);
-	float scale = 1.0f + (wave * 0.05f);
-
-	player->base.r = (int)(DEFAULT_GAMEOBJECT_RADIUS * scale);
+    Player *player = (Player *)obj;
+    printf("\n%s -> UPDATE -> Idle\n", obj->name);
+    printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
+    // Complete the remainder of the method
 }
 
-void PlayerExitIdle(GameObject *object, float deltaTime)
+void PlayerExitIdle(GameObject *obj)
 {
-	(void)deltaTime;
-	Player *player = (Player *)object;
-	printf("\n%s <- EXIT <- Idle\n", object->name);
-	printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
-	// Complete the remainder of the method
-	player->base.r = DEFAULT_GAMEOBJECT_RADIUS;
-	player->base.timer = 0.0f;
+    Player *player = (Player *)obj;
+    printf("\n%s <- EXIT <- Idle\n", obj->name);
+    printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
+    // Complete the remainder of the method
 }
 
-void PlayerEnterMoving(GameObject *object, float deltaTime)
+void PlayerEnterWalking(GameObject *obj)
 {
-	(void)deltaTime;
-	Player *player = (Player *)object;
-	printf("\n%s -> ENTER -> Moving\n", object->name);
-	printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
-	// Complete the remainder of the method
-	player->base.timer = 0.0f;
-	player->base.color = GREEN;
-	player->base.r = DEFAULT_GAMEOBJECT_RADIUS;
+    Player *player = (Player *)obj;
+    printf("\n%s -> ENTER -> Walking\n", obj->name);
+    printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
+    // Complete the remainder of the method
 }
 
-void PlayerUpdateMoving(GameObject *object, float deltaTime)
+void PlayerUpdateWalking(GameObject *obj)
 {
-	Player *player = (Player *)object;
-	// Complete the remainder of the method
-
-	float speed = 200.0f;
-
-	// Use the inputAxis set by ExecuteCommand
-	player->base.direction = player->base.inputAxis;
-
-	player->base.x += player->base.direction.x * speed * deltaTime;
-	player->base.y += player->base.direction.y * speed * deltaTime;
-
-	player->base.timer += deltaTime;
-
-	// Make Player Breath
-	float wave = sinf(player->base.timer * 3.0f);
-	float scale = 1.0f + (wave * 0.05f);
-
-	player->base.r = (int)(DEFAULT_GAMEOBJECT_RADIUS * scale);
-
-	// Hold on screen
-	ClampGameObjectOnScreen(object);
+    Player *player = (Player *)obj;
+    printf("\n%s -> UPDATE -> Walking\n", obj->name);
+    printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
+    // Complete the remainder of the method
 }
 
-void PlayerExitMoving(GameObject *object, float deltaTime)
+void PlayerExitWalking(GameObject *obj)
 {
-	(void)deltaTime;
-	Player *player = (Player *)object;
-	printf("\n%s <- EXIT <- Moving\n", object->name);
-	printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
-	// Complete the remainder of the method
-	player->base.timer = 0.0f;
-	player->base.r = DEFAULT_GAMEOBJECT_RADIUS;
+    Player *player = (Player *)obj;
+    printf("\n%s <- EXIT <- Walking\n", obj->name);
+    printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
+    // Complete the remainder of the method
 }
 
-void PlayerEnterFiring(GameObject *object, float deltaTime)
+void PlayerEnterAttacking(GameObject *obj)
 {
-	(void)deltaTime;
-	Player *player = (Player *)object;
-	printf("\n%s -> ENTER -> Firing\n", object->name);
-	printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
-	// Complete the remainder of the method
-	// Example: Deduct some stamina when Firing
-	player->base.timer = 0.0f;
-	player->base.color = ORANGE;
-	player->base.r = DEFAULT_GAMEOBJECT_RADIUS;
+    Player *player = (Player *)obj;
+    printf("\n%s -> ENTER -> Attacking\n", obj->name);
+    printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
+    // Complete the remainder of the method
+    // Example: Deduct some stamina when attacking
 }
 
-void PlayerUpdateFiring(GameObject *object, float deltaTime)
+void PlayerUpdateAttacking(GameObject *obj)
 {
-	Player *player = (Player *)object;
-	// Complete the remainder of the method
-	// Check if the firing should end or be interrupted (e.g., stamina depletion)
-	player->base.timer += deltaTime;
-	float speed = 200.0f;
-
-	// Continue moving is inputAxis is set
-	player->base.direction = player->base.inputAxis;
-
-	player->base.x += player->base.direction.x * speed * deltaTime;
-	player->base.y += player->base.direction.y * speed * deltaTime;
-
-	// Transition to IDLE if 0.15f elapsed
-	if (player->base.timer >= 0.15f)
-	{
-		if (Vector2Length(player->base.inputAxis) > 0.0f)
-		{
-			// Go back to Moving if STATE is still receiving an inputAxis
-			ChangeState(object, STATE_MOVING, deltaTime);
-		}
-		else
-		{
-			// Go Idle as Firing time has elapsed
-			ChangeState(object, STATE_IDLE, deltaTime);
-		}
-	}
-
-	// Hold on screen
-	ClampGameObjectOnScreen(object);
+    Player *player = (Player *)obj;
+    printf("\n%s -> UPDATE -> Attacking\n", obj->name);
+    printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
+    // Complete the remainder of the method
+    // Check if the attack should end or be interrupted (e.g., stamina depletion)
 }
 
-void PlayerExitFiring(GameObject *object, float deltaTime)
+void PlayerExitAttacking(GameObject *obj)
 {
-	(void)deltaTime;
-	Player *player = (Player *)object;
-	printf("\n%s <- EXIT <- Firing\n", object->name);
-	printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
-	// Complete the remainder of the method
-	// Reset or adjust any temporary changes during firing, if needed
-	player->base.timer = 0.0f;
-	player->base.r = DEFAULT_GAMEOBJECT_RADIUS;
+    Player *player = (Player *)obj;
+    printf("\n%s <- EXIT <- Attacking\n", obj->name);
+    printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
+    // Complete the remainder of the method
+    // Reset or adjust any temporary changes during attack, if needed
 }
 
-void PlayerEnterJumping(GameObject *object, float deltaTime)
+void PlayerEnterShielding(GameObject *obj)
 {
-	(void)deltaTime;
-	Player *player = (Player *)object;
-	printf("\n%s -> ENTER -> Jumping\n", object->name);
-	printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
-	// Complete the remainder of the method
-	// Example: Deduct some stamina for Jumping
-	player->base.timer = 0.0f;
-	player->base.color = SKYBLUE;
-	player->base.r = DEFAULT_GAMEOBJECT_RADIUS;
-
-	if (Vector2Length(object->inputAxis) == 0.0f)
-		player->base.direction = (Vector2){0.0f, -1.0f}; // default up
-	else
-		player->base.direction = player->base.inputAxis;
+    Player *player = (Player *)obj;
+    printf("\n%s -> ENTER -> Sheilding\n", obj->name);
+    printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
+    // Complete the remainder of the method
+    // Example: Deduct some stamina for shielding
 }
-void PlayerUpdateJumping(GameObject *object, float deltaTime)
+void PlayerUpdateShielding(GameObject *obj)
 {
-	Player *player = (Player *)object;
-	// Complete the remainder of the method
-	// Example: Check if the Jumping duration is over
-
-	float speed = 300.0f;	// units per second
-	float duration = 0.25f; // jump lasts 0.25 seconds
-
-	player->base.timer += deltaTime;
-
-	// Move in the current direction each frame
-	player->base.x += player->base.direction.x * speed * deltaTime;
-	player->base.y += player->base.direction.y * speed * deltaTime;
-
-	// When timer exceeds duration, go back to idle
-	if (player->base.timer >= duration)
-	{
-		ChangeState(object, STATE_IDLE, deltaTime);
-	}
-
-	// Hold on screen
-	ClampGameObjectOnScreen(object);
+    Player *player = (Player *)obj;
+    printf("\n%s -> UPDATE -> Sheilding\n", obj->name);
+    printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
+    // Complete the remainder of the method
+    // Example: Check if the shielding duration is over or if stamina is depleted
 }
 
-void PlayerExitJumping(GameObject *object, float deltaTime)
+void PlayerExitShielding(GameObject *obj)
 {
-	(void)deltaTime;
-	Player *player = (Player *)object;
-	printf("\n%s <- EXIT <- Jumping\n", object->name);
-	printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
-	// Complete the remainder of the method
-	// Reset any temporary Jumping effects if necessary
-	// Reset color if you want
-	player->base.timer = 0.0f;
-	player->base.r = DEFAULT_GAMEOBJECT_RADIUS;
+    Player *player = (Player *)obj;
+    printf("\n%s <- EXIT <- Sheilding\n", obj->name);
+    printf("Stamina: %.1f, Mana: %.1f\n\n", player->stamina, player->mana);
+    // Complete the remainder of the method
+    // Reset any temporary shielding effects if necessary
 }
 
-void PlayerEnterDie(GameObject *object, float deltaTime)
+void PlayerEnterDie(GameObject *obj)
 {
-	(void)deltaTime;
-	Player *player = (Player *)object;
-	printf("\n%s -> ENTER -> Die\n", object->name);
-	// Complete the remainder of the method
-	player->base.timer = 0.0f;
-	player->base.color = MAROON;
-	player->base.r = DEFAULT_GAMEOBJECT_RADIUS;
+    printf("\n%s -> ENTER -> Die\n", obj->name);
+    // Complete the remainder of the method
 }
 
-void PlayerUpdateDie(GameObject *object, float deltaTime)
+void PlayerUpdateDie(GameObject *obj)
 {
-	ChangeState(object, STATE_RESPAWN, deltaTime);
-	// Complete the remainder of the method
+    printf("\n%s -> UPDATE -> Die\n", obj->name);
+    ChangeState(obj, STATE_RESPAWN);
+    // Complete the remainder of the method
 }
 
-void PlayerExitDie(GameObject *object, float deltaTime)
+void PlayerExitDie(GameObject *obj)
 {
-	(void)deltaTime;
-	Player *player = (Player *)object;
-	printf("\n%s <- EXIT <- Die\n", object->name);
-	// Complete the remainder of the method
-	player->base.timer = 0.0f;
-	player->base.r = DEFAULT_GAMEOBJECT_RADIUS;
+    printf("\n%s <- EXIT <- Die\n", obj->name);
+    // Complete the remainder of the method
 }
 
-void PlayerEnterRespawn(GameObject *object, float deltaTime)
+void PlayerEnterRespawn(GameObject *obj)
 {
-	(void)deltaTime;
-	Player *player = (Player *)object;
-	printf("\n%s -> ENTER -> Respawn\n", object->name);
-	// Complete the remainder of the method
-	player->base.timer = 0.0f;
-	player->base.color = PURPLE;
-	player->base.r = DEFAULT_GAMEOBJECT_RADIUS;
+    printf("\n%s -> ENTER -> Respawn\n", obj->name);
+    // Complete the remainder of the method
 }
 
-void PlayerUpdateRespawn(GameObject *object, float deltaTime)
+void PlayerUpdateRespawn(GameObject *obj)
 {
-	ChangeState(object, STATE_IDLE, deltaTime);
-	// Complete the remainder of the method
+    printf("\n%s -> UPDATE -> Respawn\n", obj->name);
+    ChangeState(obj, STATE_IDLE);
+    // Complete the remainder of the method
 }
 
-void PlayerExitRespawn(GameObject *object, float deltaTime)
+void PlayerExitRespawn(GameObject *obj)
 {
-	(void)deltaTime;
-	Player *player = (Player *)object;
-	printf("\n%s <- EXIT <- Respawn\n", object->name);
-	// Complete the remainder of the method
-	player->base.timer = 0.0f;
-	player->base.r = DEFAULT_GAMEOBJECT_RADIUS;
+    printf("\n%s <- EXIT <- Respawn\n", obj->name);
+    // Complete the remainder of the method
+}
+
+void PlayerEnterCrouch(GameObject *obj)
+{
+    printf("\n%s -> ENTER -> Crouch (lowers player to the ground)\n", obj->name);
+}
+
+void PlayerUpdateCrouch(GameObject *obj)
+{
+    printf("%s -> UPDATE -> Crouch (Staying low to ground)\n", obj->name);
+}
+
+void PlayerExitCrouch(GameObject *obj)
+{
+    printf("%s <- EXIT <- Crouch (player stands up)\n", obj->name);
+}
+
+void PlayerEnterJump(GameObject *obj)
+{
+    printf("\n%s -> ENTER -> Jump (player lifts off the ground)\n", obj->name);
+}
+
+void PlayerUpdateJump(GameObject *obj)
+{
+    printf("%s -> UPDATE -> Jump (player rising or falling)\n", obj->name);
+}
+
+void PlayerExitJump(GameObject *obj)
+{
+    printf("%s <- EXIT <- Jump (player back on the ground)\n", obj->name);
+}
+
+void PlayerEnterRun(GameObject *obj)
+{
+    printf("\n%s -> ENTER -> Run (player starts sprinting)\n", obj->name);
+}
+
+void PlayerUpdateRun(GameObject *obj)
+{
+    printf("%s -> UPDATE -> Run (player is sprinting)\n", obj->name);
+}
+
+void PlayerExitRun(GameObject *obj)
+{
+    printf("%s <- EXIT <- Run (player stops sprinting)\n", obj->name);
 }

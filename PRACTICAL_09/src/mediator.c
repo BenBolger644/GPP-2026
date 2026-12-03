@@ -1,46 +1,59 @@
 #include <stdbool.h>
 #include <stdlib.h>
+#include <stdio.h>
 
 #include "mediator.h"
-#include "gameobject.h"
-#include "hud.h"
-#include "command.h"
 
 // For a good explanation on Mediator Pattern see
 // https://www.geeksforgeeks.org/mediator-design-pattern/
-// https://refactoring.guru/design-patterns/mediator
 
 // Creates and initializes a new mediator instance
-Mediator *CreateMediator(GameObject *object, Hud *hud)
+Mediator *CreateMediator(GameObject *obj)
 {
     Mediator *mediator = (Mediator *)malloc(sizeof(Mediator));
-    mediator->object = object;
-    mediator->hud = hud;
+    mediator->obj = obj;
     return mediator;
 }
 
-// Function to handle command and what needs to be done with it. The mediator is the only place that knows about both the game object and the HUD.
-void MediatorNotify(Mediator *mediator, Command command, float deltaTime)
+// Function to execute a command through the mediator
+void MediatorExecuteCommand(Command command, Mediator *mediator)
 {
-    // One command, two collaborators. Neither knows about the other:
-    // The mediator is the only place that knows about both.
-
-    // 1. Game object acts on the command (via the Command System, which sends FSM events)
-    ExecuteCommand(command, mediator->object, deltaTime);
-
-    // 2. HUD shows the command, and the name of the state the object is now in
-    if (mediator->hud)
+    switch (command)
     {
-        GameObject *object = mediator->object;
-        UpdateHud(mediator->hud, command, object->stateConfigs[object->currentState].name);
-    }
-}
-
-// Cleanup function to free the memory allocated for the mediator
-void DeleteMediator(Mediator *mediator)
-{
-    if (mediator)
-    {
-        free(mediator);
+    case COMMAND_NONE:
+        HandleEvent(mediator->obj, EVENT_NONE);
+        break;
+    case COMMAND_MOVE_UP:
+        HandleEvent(mediator->obj, EVENT_MOVE);
+        break;
+    case COMMAND_MOVE_DOWN:
+        HandleEvent(mediator->obj, EVENT_MOVE);
+        break;
+    case COMMAND_MOVE_LEFT:
+        HandleEvent(mediator->obj, EVENT_MOVE);
+        break;
+    case COMMAND_MOVE_RIGHT:
+        HandleEvent(mediator->obj, EVENT_MOVE);
+        break;
+    case COMMAND_FIRE:
+        HandleEvent(mediator->obj, EVENT_ATTACK);
+        break;
+    case COMMAND_COLLISION_START:
+        HandleEvent(mediator->obj, EVENT_DIE);
+        break;
+    case COMMAND_COLLISION_END:
+        HandleEvent(mediator->obj, EVENT_RESPAWN);
+        break;
+    case COMMAND_CROUCH:
+        HandleEvent(mediator->obj, EVENT_CROUCH);
+        break;
+    case COMMAND_JUMP:
+        HandleEvent(mediator->obj, EVENT_JUMP);
+        break;
+    case COMMAND_RUN:
+        HandleEvent(mediator->obj, EVENT_RUN);
+        break;
+    default:
+        break;
     }
 }

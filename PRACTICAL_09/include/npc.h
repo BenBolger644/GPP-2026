@@ -12,40 +12,48 @@
 // Define the NPC structure that extends GameObject with an additional aggression property
 typedef struct
 {
-    GameObject base; // The base game object (inherits from GameObject)
-    int aggression;  // The aggression level of the NPC (could affect behavior)
+    GameObject base;    // The base game object (inherits from GameObject)
+    int aggression;     // The aggression level of the NPC (could affect behavior)
 } NPC;
 
 // Initialize a new NPC with a given name (returns a pointer to the NPC)
-NPC *InitNPC(const char *name, float x, float y, int r);
+NPC *InitNPC(const char *name);
 
 // Initialize NPC-specific states for the given GameObject
-void InitNPCFSM(GameObject *object);
+void InitNPCFSM(GameObject *obj);
 
 // NPC-specific behaviors for different states
 
 // Handle events in the idle state
-void NPCIdleHandleEvent(GameObject *object, Event event, float deltaTime);
+void NPCIdleHandleEvent(GameObject *obj, Event event);
 
 // State transition functions for idle state
-void NPCEnterIdle(GameObject *object, float deltaTime);
-void NPCUpdateIdle(GameObject *object, float deltaTime);
-void NPCExitIdle(GameObject *object, float deltaTime);
+void NPCEnterIdle(GameObject *obj);
+void NPCUpdateIdle(GameObject *obj);
+void NPCExitIdle(GameObject *obj);
 
-// Handle events in the firing state
-void NPCFiringHandleEvent(GameObject *object, Event event, float deltaTime);
+// Handle events in the attacking state
+void NPCAttackingHandleEvent(GameObject *obj, Event event);
 
-// State transition functions for firing state
-void NPCEnterFiring(GameObject *object, float deltaTime);
-void NPCUpdateFiring(GameObject *object, float deltaTime);
-void NPCExitFiring(GameObject *object, float deltaTime);
+// State transition functions for attacking state
+void NPCEnterAttacking(GameObject *obj);
+void NPCUpdateAttacking(GameObject *obj);
+void NPCExitAttacking(GameObject *obj);
+
+// Handle events in the shielding state
+void NPCShieldingHandleEvent(GameObject *obj, Event event);
+
+// State transition functions for shielding state
+void NPCEnterShielding(GameObject *obj);
+void NPCUpdateShielding(GameObject *obj);
+void NPCExitShielding(GameObject *obj);
 
 // Handle events in the dead state
-void NPCDeadHandleEvent(GameObject *object, Event event, float deltaTime);
+void NPCDeadHandleEvent(GameObject *obj, Event event);
 
 // State transition functions for dead state
-void NPCEnterDead(GameObject *object, float deltaTime);
-void NPCUpdateDead(GameObject *object, float deltaTime);
-void NPCExitDead(GameObject *object, float deltaTime);
+void NPCEnterDead(GameObject *obj);
+void NPCUpdateDead(GameObject *obj);
+void NPCExitDead(GameObject *obj);
 
 #endif

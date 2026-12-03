@@ -1,9 +1,9 @@
-#include "fsm.h"
-#include "gameobject.h"
+#include "../include/fsm.h"
+#include "../include/gameobject.h"
 
 // Handle an event for the given game object
 // This will trigger the appropriate event handler based on the current state
-void HandleEvent(GameObject *obj, Event event, float deltaTime)
+void HandleEvent(GameObject *obj, Event event)
 {
     // Get the state configuration for the current state of the object
     StateConfig *config = &obj->stateConfigs[obj->currentState];
@@ -11,13 +11,13 @@ void HandleEvent(GameObject *obj, Event event, float deltaTime)
     // If a HandleEvent function is defined for this state, handle the event
     if (config->HandleEvent)
     {
-        config->HandleEvent(obj, event, deltaTime); // Call the state's event handler
+        config->HandleEvent(obj, event); // Call the state's event handler
     }
 }
 
 // Update the game object's state (e.g., to perform animations or actions)
 // This is called to execute the behavior for the current state
-void UpdateState(GameObject *obj, float deltaTime)
+void UpdateState(GameObject *obj)
 {
     // Get the configuration for the current state
     StateConfig *config = &obj->stateConfigs[obj->currentState];
@@ -25,7 +25,7 @@ void UpdateState(GameObject *obj, float deltaTime)
     // If an update function is defined for the current state, call it
     if (config->Update)
     {
-        config->Update(obj, deltaTime); // Perform the update for the current state
+        config->Update(obj); // Perform the update for the current state
     }
 }
 
@@ -47,17 +47,15 @@ bool CanEnterState(GameObject *obj, State newState)
 
 // Change the state of the game object if the transition is valid
 // If the transition is valid, exit the current state and enter the new state
-bool ChangeState(GameObject *obj, State newState, float deltaTime)
+bool ChangeState(GameObject *obj, State newState)
 {
     // Check if the state transition is valid
     if (!CanEnterState(obj, newState))
     {
         // If not valid, print an error message and return false
-        const char *from = obj->stateConfigs[obj->currentState].name;
-        const char *to = obj->stateConfigs[newState].name;
         printf("Invalid state transition from %s to %s\n",
-               from ? from : "(unset state)",
-               to ? to : "(unset state)");
+               obj->stateConfigs[obj->currentState].name,
+               obj->stateConfigs[newState].name);
         return false; // Transition failed
     }
 
@@ -67,7 +65,7 @@ bool ChangeState(GameObject *obj, State newState, float deltaTime)
 
     // Exit the current state if an exit function is defined
     if (currentConfig->Exit)
-        currentConfig->Exit(obj, deltaTime);
+        currentConfig->Exit(obj);
 
     // Update the object's previous and current state
     obj->previousState = obj->currentState;
@@ -75,7 +73,7 @@ bool ChangeState(GameObject *obj, State newState, float deltaTime)
 
     // Enter the new state if an entry function is defined
     if (newConfig->Entry)
-        newConfig->Entry(obj, deltaTime);
+        newConfig->Entry(obj);
 
     return true; // State transition successful
 }
