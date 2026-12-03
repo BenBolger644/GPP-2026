@@ -1,0 +1,39 @@
+https://mermaid.live/edit#pako:eNqFlF9PwjAUxb9Kcx_NILAV2PZgQsaMf8IwCJrojKlrhcWtJaVVkfDdzaaD4dx87O3vnp6e3HYLkaAMXEBrRRQbxWQhSdp6M1EoQ44QQg8nj6jVOkUXNGH7Yr7IqnckeY35ArnIv_WD2dN4cutXoJtlzBJaxkb-mR-MKqAnhY6WZdCbTubeeQW81OmqjF3Ox9cVaKo5L0PTeVBhRozQg6uLvffiXvubF0wwCf6EhkqR6CiK4Ww29K7-YusOPWg0HnuM1YkdQm8UO8bqxPJ6nilbr8j7T6xEK5ESFUckSTboeYPmK0oUK5pKbMnCP02HEWi0fYzV2S7GpFGqDNUJFaPUKFSGfguBAQsZU3CV1MyAlMmUZEvYZr0hqCVLWQguCkEyqj9akUiEDCHkOzBgRfi9EGnRLYVeLMF9IcmaGZAFerPhUbGr8zx_XvKekoxTJj2huQLXtKxcFNwtfIDbxZ22aVsY920Hd3r9ATZgk1G99gCbPdPBds-y7UF_Z8Bn7qPTHmDcNTuOZVl9yzG7jgGMxkrI8fd3kv8quy_GU09-
+
+ stateDiagram-v2 
+    [*] --> Idle 
+    Idle --> Walking : EVENT_MOVE
+    Idle --> Shielding : EVENT_DEFEND
+    Idle --> Crouching : EVENT_CROUCH
+    Idle --> Jumping : EVENT_JUMP
+    Idle --> Running : EVENT_RUN
+    Idle --> Dead : EVENT_DIE
+    Walking --> Idle : EVENT_NONE
+    Walking --> Attacking : EVENT_ATTACK
+    Walking --> Dead : EVENT_DIE
+    Attacking --> Idle : EVENT_NONE
+    Attacking --> Dead : EVENT_DIE
+    Shielding --> Idle : EVENT_NONE
+    Shielding --> Dead : EVENT_DIE
+    Dead --> Respawning : automatically by Update
+    Respawning --> Idle : automatically by Update
+    Crouching --> Idle : EVENT_NONE
+    Crouching --> Dead : EVENT_DIE
+    Jumping --> Idle : EVENT_NONE
+    Jumping --> Dead : EVENT_DIE
+    Running --> Idle : EVENT_NONE
+    Running --> Dead : EVENT_DIE
+
+Overview:
+The player is always in one of the nine states at a time, either Idle, Walking, Attacking, Shielding, Dead, Respawning, Crouching, Jumping or Running. Each state has its own four functions. These functions are HandleEvent, Entry, Update and Exit. The 3 states I added are Jumping, Crouching and Running.
+
+Each state has its own list of states its allowed to move to, so every arrow in the diagram corresponds to an entry in the list. 
+
+One issue I fixed is that Crouch, Jump and Run lists dd not contain Dead when though their headers tried to move there. I found the issue by comparing other headers to the ones I wrote and noticed the difference. Once added, the issue was fixed.
+
+Dead to respawning and respawning to idle are the only states not triggered by events. They are made bt the update functions of those states.
+
+For testing, I changed the random input with a fixed script with 27 commands so every run is identical and easier to test. With testing, all transitions are as expected and no invalid transitions were printed from what I discovered.
+
+For edge cases. I tested commands that the state should ignore like crouch while already crouching, run while crouching, attack while jumping, attack while idle and respawn while alive. Each time the player stayed in its current state and no transition happened and no invalid state transition message appeared. These are ignored because each state handler only reacts to the events it expects.
+

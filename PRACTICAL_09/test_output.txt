@@ -1,0 +1,481 @@
+
+#######################################
+	Player Hero Handle Events
+#######################################
+State: Player_Idle
+	HandleEvent: Defined
+	Entry: Defined
+	Update: Defined
+	Exit: Defined
+	Next States: [1, 3, 6, 7, 8, 4]
+	Next States Count: 6
+State: Player_Walking
+	HandleEvent: Defined
+	Entry: Defined
+	Update: Defined
+	Exit: Defined
+	Next States: [0, 2, 4]
+	Next States Count: 3
+State: Player_Attacking
+	HandleEvent: Defined
+	Entry: Defined
+	Update: Defined
+	Exit: Defined
+	Next States: [0, 4]
+	Next States Count: 2
+State: Player_Shielding
+	HandleEvent: Defined
+	Entry: Defined
+	Update: Defined
+	Exit: Defined
+	Next States: [0, 4]
+	Next States Count: 2
+State: Player_Dead
+	HandleEvent: Defined
+	Entry: Defined
+	Update: Defined
+	Exit: Defined
+	Next States: [5]
+	Next States Count: 1
+State: Player_Respawn
+	HandleEvent: Defined
+	Entry: Defined
+	Update: Defined
+	Exit: Defined
+	Next States: [0]
+	Next States Count: 1
+State: Player_Crouch
+	HandleEvent: Defined
+	Entry: Defined
+	Update: Defined
+	Exit: Defined
+	Next States: [0, 4]
+	Next States Count: 2
+State: Player_Jump
+	HandleEvent: Defined
+	Entry: Defined
+	Update: Defined
+	Exit: Defined
+	Next States: [0, 4]
+	Next States Count: 2
+State: Player_Run
+	HandleEvent: Defined
+	Entry: Defined
+	Update: Defined
+	Exit: Defined
+	Next States: [0, 4]
+	Next States Count: 2
+
+Player Hero Idle HandleEvent
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero <- EXIT <- Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> ENTER -> Crouch (lowers player to the ground)
+Player Hero -> UPDATE -> Crouch (Staying low to ground)
+Player Hero <- EXIT <- Crouch (player stands up)
+
+Player Hero -> ENTER -> Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> UPDATE -> Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero Idle HandleEvent
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero <- EXIT <- Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> ENTER -> Jump (player lifts off the ground)
+Player Hero -> UPDATE -> Jump (player rising or falling)
+Player Hero <- EXIT <- Jump (player back on the ground)
+
+Player Hero -> ENTER -> Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> UPDATE -> Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero Idle HandleEvent
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero <- EXIT <- Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> ENTER -> Run (player starts sprinting)
+Player Hero -> UPDATE -> Run (player is sprinting)
+Player Hero <- EXIT <- Run (player stops sprinting)
+
+Player Hero -> ENTER -> Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> UPDATE -> Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero Idle HandleEvent
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero <- EXIT <- Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> ENTER -> Crouch (lowers player to the ground)
+Player Hero -> UPDATE -> Crouch (Staying low to ground)
+Player Hero <- EXIT <- Crouch (player stands up)
+
+Player Hero -> ENTER -> Die
+
+Player Hero -> UPDATE -> Die
+
+Player Hero <- EXIT <- Die
+
+Player Hero -> ENTER -> Respawn
+
+Player Hero Die HandleEvent
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> UPDATE -> Respawn
+
+Player Hero <- EXIT <- Respawn
+
+Player Hero -> ENTER -> Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero Idle HandleEvent
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero <- EXIT <- Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> ENTER -> Jump (player lifts off the ground)
+Player Hero -> UPDATE -> Jump (player rising or falling)
+Player Hero <- EXIT <- Jump (player back on the ground)
+
+Player Hero -> ENTER -> Die
+
+Player Hero -> UPDATE -> Die
+
+Player Hero <- EXIT <- Die
+
+Player Hero -> ENTER -> Respawn
+
+Player Hero Die HandleEvent
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> UPDATE -> Respawn
+
+Player Hero <- EXIT <- Respawn
+
+Player Hero -> ENTER -> Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero Idle HandleEvent
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero <- EXIT <- Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> ENTER -> Run (player starts sprinting)
+Player Hero -> UPDATE -> Run (player is sprinting)
+Player Hero <- EXIT <- Run (player stops sprinting)
+
+Player Hero -> ENTER -> Die
+
+Player Hero -> UPDATE -> Die
+
+Player Hero <- EXIT <- Die
+
+Player Hero -> ENTER -> Respawn
+
+Player Hero Die HandleEvent
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> UPDATE -> Respawn
+
+Player Hero <- EXIT <- Respawn
+
+Player Hero -> ENTER -> Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero Idle HandleEvent
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero <- EXIT <- Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> ENTER -> Crouch (lowers player to the ground)
+Player Hero -> UPDATE -> Crouch (Staying low to ground)
+Player Hero -> UPDATE -> Crouch (Staying low to ground)
+Player Hero -> UPDATE -> Crouch (Staying low to ground)
+Player Hero <- EXIT <- Crouch (player stands up)
+
+Player Hero -> ENTER -> Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> UPDATE -> Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero Idle HandleEvent
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero <- EXIT <- Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> ENTER -> Jump (player lifts off the ground)
+Player Hero -> UPDATE -> Jump (player rising or falling)
+Player Hero -> UPDATE -> Jump (player rising or falling)
+Player Hero <- EXIT <- Jump (player back on the ground)
+
+Player Hero -> ENTER -> Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> UPDATE -> Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero Idle HandleEvent
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> UPDATE -> Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero Idle HandleEvent
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> UPDATE -> Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero Idle HandleEvent
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero <- EXIT <- Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> ENTER -> Walking
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> UPDATE -> Walking
+Stamina: 100.0, Mana: 100.0
+
+Player Hero Walking HandleEvent
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero <- EXIT <- Walking
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> ENTER -> Attacking
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> UPDATE -> Attacking
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero Attacking HandleEvent
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero <- EXIT <- Attacking
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> ENTER -> Idle
+Stamina: 100.0, Mana: 100.0
+
+
+Player Hero -> UPDATE -> Idle
+Stamina: 100.0, Mana: 100.0
+
+
+#######################################
+	NPC Guard Handle Events
+#######################################
+State: NPC_Idle
+	HandleEvent: Defined
+	Entry: Defined
+	Update: Defined
+	Exit: Defined
+	Next States: [2, 3, 4]
+	Next States Count: 3
+State: NPC_Attacking
+	HandleEvent: Defined
+	Entry: Defined
+	Update: Defined
+	Exit: Defined
+	Next States: [0, 3, 4]
+	Next States Count: 3
+State: NPC_Shielding
+	HandleEvent: Defined
+	Entry: Defined
+	Update: Defined
+	Exit: Defined
+	Next States: [0, 2, 4]
+	Next States Count: 3
+State: NPC_Dead
+	HandleEvent: Defined
+	Entry: Defined
+	Update: Defined
+	Exit: Defined
+	Next States: [0]
+	Next States Count: 1
+
+NPC Guard Idle HandleEvent
+Aggression: 50
+
+NPC Guard <- EXIT <- Idle
+Aggression: 50
+
+NPC Guard -> ENTER -> Attacking
+Aggression: 50
+
+NPC Guard -> UPDATE -> Attacking
+Aggression: 50
+
+
+NPC Guard Attacking HandleEvent
+Aggression: 50
+
+NPC Guard <- EXIT <- Attacking
+Aggression: 50
+
+NPC Guard -> ENTER -> Shielding
+Aggression: 50
+
+NPC Guard -> UPDATE -> Shielding
+Aggression: 50
+
+
+NPC Guard Shield HandleEvent
+Aggression: 50
+
+NPC Guard -> EXIT -> Shielding
+Aggression: 50
+
+NPC Guard -> ENTER -> Dead
+Aggression: 50
+
+NPC Guard -> UPDATE -> Dead
+Aggression: 50
+
+
+#######################################
+	NPC Guard Handle AI Events
+#######################################
+
+NPC Guard Dead HandleEvent
+Aggression: 50
+
+NPC Guard -> EXIT -> Dead
+Aggression: 50
+
+NPC Guard -> ENTER -> Idle
+Aggression: 50
+
+NPC Guard -> UPDATE -> Idle
+Aggression: 50
+
+
+NPC Guard Idle HandleEvent
+Aggression: 50
+
+NPC Guard -> UPDATE -> Idle
+Aggression: 50
+
+
+NPC Guard Idle HandleEvent
+Aggression: 50
+
+NPC Guard -> UPDATE -> Idle
+Aggression: 50
+
+NPC Guard -> UPDATE -> Idle
+Aggression: 50
+
+
+NPC Guard Idle HandleEvent
+Aggression: 50
+
+NPC Guard -> UPDATE -> Idle
+Aggression: 50
+
+
+NPC Guard Idle HandleEvent
+Aggression: 50
+
+NPC Guard <- EXIT <- Idle
+Aggression: 50
+
+NPC Guard -> ENTER -> Dead
+Aggression: 50
+
+NPC Guard -> UPDATE -> Dead
+Aggression: 50
+
+
+NPC Guard Dead HandleEvent
+Aggression: 50
+
+NPC Guard -> UPDATE -> Dead
+Aggression: 50
+
+NPC Guard -> UPDATE -> Dead
+Aggression: 50
+
+
+NPC Guard Dead HandleEvent
+Aggression: 50
+
+NPC Guard -> UPDATE -> Dead
+Aggression: 50
+
+NPC Guard -> UPDATE -> Dead
+Aggression: 50
+
+
+NPC Guard Dead HandleEvent
+Aggression: 50
+
+NPC Guard -> UPDATE -> Dead
+Aggression: 50
+

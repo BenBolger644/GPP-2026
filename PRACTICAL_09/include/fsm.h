@@ -23,9 +23,9 @@ typedef enum
     STATE_SHIELD,    // Represents the shield state (defensive posture)
     STATE_DEAD,      // Represents the dead state (game over or defeated)
     STATE_RESPAWN,   // Represents the respawn state (respawns the player)
-    STATE_CROUCH,
-    STATE_JUMP,
-    STATE_RUN,
+    STATE_CROUCH, // Represents the crouch state (lowers the player)
+    STATE_JUMP, // represents the jump state (pushes the player into the air)
+    STATE_RUN, // represents the run state (player begins sprinting)
     STATE_COUNT      // Represents the total number of states (for counting purposes)
 } State;             // Define 'State' as the type of the enum
 

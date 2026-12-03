@@ -10,9 +10,9 @@ typedef enum
     EVENT_DEFEND, // Represents a defend event
     EVENT_DIE,    // Represents a die event
     EVENT_RESPAWN,// Represents a respawn event
-    EVENT_CROUCH,
-    EVENT_JUMP,
-    EVENT_RUN,
+    EVENT_CROUCH, // Represents a crouch event
+    EVENT_JUMP, // Represents a jump event
+    EVENT_RUN, // Represents a run event
     EVENT_COUNT   // Represents the total number of events (for counting purposes)
 } Event;          // Define 'Event' as the type of the enum
 

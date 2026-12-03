@@ -39,7 +39,7 @@ int main()
     // Counter
     int counter_player_actions = 0;
 
-    while (counter_player_actions < 27)
+    while (counter_player_actions < 27) // Changed to 27 so it matches the length of the test script
     {
         command = PollInput();
         ExecuteCommand(command, mediator); // Command interacts with FSM via Mediator

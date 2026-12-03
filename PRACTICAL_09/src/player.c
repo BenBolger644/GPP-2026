@@ -178,15 +178,19 @@ void PlayerIdleHandleEvent(GameObject *obj, Event event)
         // Transition to Dead state if a die event is received
         ChangeState(obj, STATE_DEAD);
         break;
+        // Transition to Crouch state if a crouch event is recieved
     case EVENT_CROUCH:
         ChangeState(obj, STATE_CROUCH);
         break;
+        // Transition to Jump state if a jump event is recieved
     case EVENT_JUMP:
         ChangeState(obj, STATE_JUMP);
         break;
+        // Transition to Run state if a jump event is recieved
     case EVENT_RUN:
         ChangeState(obj, STATE_RUN);
         break;
+        // Transition to idle state if the state hasn't changed
     case EVENT_NONE:
         obj->previousState = obj->currentState;
         break;
@@ -291,14 +295,17 @@ void PlayerShieldingHandleEvent(GameObject *obj, Event event)
     }
 }
 
+// Handles events for the player when in the Crouch state
 void PlayerCrouchHandleEvent(GameObject *obj, Event event)
 {
     switch (event)
     {
     case EVENT_NONE:
+        // Transition back to idle if no event has been triggered
         ChangeState(obj, STATE_IDLE);
         break;
     case EVENT_DIE:
+        // Transition to dead state if a die event is recieved
         ChangeState(obj, STATE_DEAD);
         break;
     case EVENT_MOVE:
@@ -313,14 +320,17 @@ void PlayerCrouchHandleEvent(GameObject *obj, Event event)
     }
 }
 
+// Handles events for the player when in the Jump state
 void PlayerJumpHandleEvent(GameObject *obj, Event event)
 {
     switch (event)
     {
     case EVENT_NONE:
+        // Transition back to idle if no event has been triggered
         ChangeState(obj, STATE_IDLE);
         break;
     case EVENT_DIE:
+        // Transition to dead state if a die event is recieved
         ChangeState(obj, STATE_DEAD);
         break;
     case EVENT_MOVE:
@@ -335,14 +345,17 @@ void PlayerJumpHandleEvent(GameObject *obj, Event event)
     }
 }
 
+// Handles events for the player when in the run state
 void PlayerRunHandleEvent(GameObject *obj, Event event)
 {
     switch (event)
     {
     case EVENT_NONE:
+        // Transition back to idle if no event has been triggered
         ChangeState(obj, STATE_IDLE);
         break;
     case EVENT_DIE:
+        // Transition to dead state if a die event is recieved
         ChangeState(obj, STATE_DEAD);
         break;
     case EVENT_MOVE:
