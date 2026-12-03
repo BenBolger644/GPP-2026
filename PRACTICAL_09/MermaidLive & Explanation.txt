@@ -37,3 +37,5 @@ For testing, I changed the random input with a fixed script with 27 commands so 
 
 For edge cases. I tested commands that the state should ignore like crouch while already crouching, run while crouching, attack while jumping, attack while idle and respawn while alive. Each time the player stayed in its current state and no transition happened and no invalid state transition message appeared. These are ignored because each state handler only reacts to the events it expects.
 
+Note: I am well aware that I did not give functionality to the functions like changing the stamina and making the player jump. I simply did not have the time due to the catchup I have to do on projects and other work as you know from the extension form I will have given you regarding a bereavement of a family member. If you would like to take that into account then please do but if not that is completely understandable. I have left the comments from the starterkit that say to "Complete it" just its visible where I did not complete work.
+
