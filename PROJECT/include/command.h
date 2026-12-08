@@ -10,16 +10,10 @@
 
 typedef enum
 {
-	NONE		 	= 0,		// No command
-	MOVE_UP 		= 1 << 0,	// Binary: 000001
-	MOVE_DOWN 		= 1 << 1,	// Binary: 000010
-	MOVE_LEFT 		= 1 << 2,	// Binary: 000100
-	MOVE_RIGHT 		= 1 << 3,	// Binary: 001000
-	JUMP 			= 1 << 4,	// Binary: 010000
-	FIRE 			= 1 << 5,	// Binary: 100000
-	DODGE			= 1 << 6,	// Binary: 1000000
-	DASH			= 1 << 7,   // Binary: 10000000
-	COUNT			= 8 // Total number of commands
+	SWORD		 	= 0,		// No command
+	SHIELD 		= 1 << 0,	// Binary: 000001
+	MAGIC 		= 1 << 1,	// Binary: 000010
+	COUNT			= 3 // Total number of commands
 } Command;
 
 // Function to execute a command
