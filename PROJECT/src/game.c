@@ -5,7 +5,7 @@ void InitGame(GameData *data)
 {
 	// Initialise Player
 	Player player = {
-		SCREEN_WIDTH / 2,	   // Center X
+		SCREEN_WIDTH -650,	   // Center X
 		SCREEN_HEIGHT / 2,	   // Center Y
 		DEFAULT_PLAYER_RADIUS, // Radius
 		100,				   // Health
