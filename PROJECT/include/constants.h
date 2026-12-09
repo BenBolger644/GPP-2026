@@ -8,9 +8,6 @@
 // FPS Target
 #define TARGET_FPS 60
 
-// Default Pushback Distance
-#define PUSHBACK_DISTANCE 0.5f
-
 // Default Font Size
 #define DEFAULT_FONT_SIZE 20
 

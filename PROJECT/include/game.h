@@ -18,7 +18,7 @@
 typedef struct
 {
     Player player;
-    Player alien;
+    Player alien; // for the enemy
     Hud hud;
     Score score;
     Mediator *mediator;

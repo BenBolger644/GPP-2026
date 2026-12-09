@@ -11,7 +11,6 @@
 typedef struct
 {
     Command lastCommand; // Command from the most recent frame
-    int jumpCount;       // How many times JUMP has been pressed
 } Hud;
 
 // Set the HUD to its starting state

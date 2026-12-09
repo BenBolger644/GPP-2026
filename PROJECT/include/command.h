@@ -10,9 +10,10 @@
 
 typedef enum
 {
-	SWORD		 	= 0,		// No command
-	SHIELD 		= 1 << 0,	// Binary: 000001
-	MAGIC 		= 1 << 1,	// Binary: 000010
+	NONE    	= 0,
+	SWORD		= 1 << 0,	// Binary:000001
+	SHIELD 		= 1 << 1,	// Binary: 000010
+	MAGIC 		= 1 << 2,	// Binary: 000100
 	COUNT			= 3 // Total number of commands
 } Command;
 

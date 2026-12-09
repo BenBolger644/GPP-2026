@@ -9,10 +9,8 @@ void InitScore(Score *score)
 
 void UpdateScore(Score *score, Command command)
 {
-    if (IsCommandActive(command, FIRE))
-    {
-        score->points += 1;
-    }
+
+    (void)command;
 }
 
 // Draw the score on screen

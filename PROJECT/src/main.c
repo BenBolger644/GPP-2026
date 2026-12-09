@@ -11,7 +11,7 @@ void GameLoop(GameData *data);
 int main(void)
 {
 	// Init raylib window
-	InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Raylib Command Pattern Starter Kit GPP I");
+	InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Mech vs Alien");
 
 	// Create GameData Pointer
 	GameData *data = (GameData *)(malloc(sizeof(GameData)));
