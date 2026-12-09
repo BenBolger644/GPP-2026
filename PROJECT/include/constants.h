@@ -20,4 +20,8 @@
 // Default Player Size
 #define DEFAULT_PLAYER_RADIUS 30
 
+#define HEALTH_BAR_WIDTH 80 // width of the healthbar
+#define HEALTH_BAR_HEIGHT 10 // height of the healthbar
+#define HEALTH_BAR_Y_OFFSET 40 // Distance from the bottom of the character
+
 #endif // CONSTANTS_H

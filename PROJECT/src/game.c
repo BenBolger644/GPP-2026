@@ -11,6 +11,7 @@ void InitGame(GameData *data)
 		100,				   // Health
 		100,                   // Max Health
 		0.0f,				   // Breath timer accumulator
+		GREEN,                 // Health Bar Colour
 		GREEN,				   // Color
 	};
 
@@ -24,6 +25,7 @@ void InitGame(GameData *data)
 		100,
 		100,
 		0.0f,
+		RED,
 		MAROON
 	};
 
@@ -42,6 +44,34 @@ void InitGame(GameData *data)
 	InitInputManager();
 }
 
+// Moved drawing the character from DrawGame to its own function as now there is an alien too
+// Draw a character as a circle with the health bar under it
+static void DrawCharacter(const Player *character)
+{
+	// Store the characters x and y in a vector2
+	Vector2 position = {character->x, character->y};
+	// Draw the characters circle with its position, radius and color
+	DrawCircleV(position, character->r, character->color);
+
+	// calculate bars X position with the characters x - half the screen width
+	int barX = (int)(character->x - HEALTH_BAR_WIDTH / 2);
+
+	// calculate bars Y position with the characters y position + radius + half the offset in constants
+	int barY = (int)(character->y + character->r + HEALTH_BAR_Y_OFFSET / 2);
+
+	// Draw the bar with x, y, bar width constant, bar height constant with the colour of darkgray
+	DrawRectangle(barX, barY, HEALTH_BAR_WIDTH, HEALTH_BAR_HEIGHT, DARKGRAY);
+
+	// converts health to a float and divided by the maxHealth as a float
+	float healthRatio = (float)character->health / (float)character->maxHealth;
+	
+	// the fill of the bar is the health bar width times the healthRatio (eg. Health is 0.2 so the fill bar is 2/10 of its full size)
+	int fillWidth = (int)(HEALTH_BAR_WIDTH * healthRatio);
+	
+	// Draw the bars fill with the same bar x, y, then the fill width calcualted above, the health bar height, and characters health bar color
+	DrawRectangle(barX, barY, fillWidth, HEALTH_BAR_HEIGHT, character->healthBarColor);
+}
+
 // Update Game Data
 void UpdateGame(GameData *data, float deltaTime)
 {
@@ -53,16 +83,13 @@ void UpdateGame(GameData *data, float deltaTime)
 // Draw Game Data
 void DrawGame(const GameData *data)
 {
-	// Drawing Player and Position Data
-	Vector2 position = {data->player.x, data->player.y};
-	DrawCircleV(position, data->player.r, data->player.color);
+	DrawCharacter(&data->player); 
+	DrawCharacter(&data->alien);
 
-	Vector2 alienPosition = {data->alien.x, data->alien.y};
-	DrawCircleV(alienPosition, data->alien.r, data->alien.color);
+	DrawText("Your turn", SCREEN_WIDTH / 2 - 50, 20, DEFAULT_FONT_SIZE, DARKGRAY);
 
 	// Drawing HUD
 	DrawHud(&data->hud);
-
 	DrawScore(&data->score);
 }
 

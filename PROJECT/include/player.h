@@ -13,6 +13,7 @@ typedef struct
     int health;
     int maxHealth;
     float breathTimer;
+    Color healthBarColor;
     Color color;
 } Player;
 
