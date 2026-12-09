@@ -9,12 +9,26 @@ void InitGame(GameData *data)
 		SCREEN_HEIGHT / 2,	   // Center Y
 		DEFAULT_PLAYER_RADIUS, // Radius
 		100,				   // Health
+		100,                   // Max Health
 		0.0f,				   // Breath timer accumulator
 		GREEN,				   // Color
 	};
 
 	// Set player
 	data->player = player;
+
+	Player alien = {
+		SCREEN_WIDTH - 150,
+		SCREEN_HEIGHT / 2,
+		DEFAULT_PLAYER_RADIUS,
+		100,
+		100,
+		0.0f,
+		MAROON
+	};
+
+	// Set Alien
+	data->alien = alien;
 
 	// Initialise HUD
 	InitHud(&data->hud);
@@ -41,8 +55,10 @@ void DrawGame(const GameData *data)
 {
 	// Drawing Player and Position Data
 	Vector2 position = {data->player.x, data->player.y};
-
 	DrawCircleV(position, data->player.r, data->player.color);
+
+	Vector2 alienPosition = {data->alien.x, data->alien.y};
+	DrawCircleV(alienPosition, data->alien.r, data->alien.color);
 
 	// Drawing HUD
 	DrawHud(&data->hud);

@@ -11,6 +11,7 @@ typedef struct
     float y;
     int r;
     int health;
+    int maxHealth;
     float breathTimer;
     Color color;
 } Player;
