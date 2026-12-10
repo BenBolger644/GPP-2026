@@ -32,6 +32,9 @@ void InitGame(GameData *data)
 	// Set Alien
 	data->alien = alien;
 
+	InitPlayerFSM(&data->player);
+	InitPlayerFSM(&data->alien);
+
 	// Initialise HUD
 	InitHud(&data->hud);
 	InitScore(&data->score);
@@ -97,6 +100,9 @@ void DrawGame(const GameData *data)
 void CloseGame(GameData *data)
 {
 	TraceLog(LOG_INFO, "Game Closed!");
+
+	DeletePlayerFSM(&data->player);
+	DeletePlayerFSM(&data->alien);
 
 	// Free Mediator
 	if (data->mediator)
