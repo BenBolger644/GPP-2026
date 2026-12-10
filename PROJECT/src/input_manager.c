@@ -15,7 +15,7 @@ Command PollInput()
 
     Command command = NONE;
 
-    if (IsKeyPressed(KEY_S))
+    if (IsKeyDown(KEY_S))
         command |= SWORD;
     if (IsKeyDown(KEY_D))
         command |= SHIELD;

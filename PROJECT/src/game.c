@@ -17,6 +17,8 @@ void InitGame(GameData *data)
 
 	// Set player
 	data->player = player;
+	data->player.texture = LoadTexture(MECH_SPRITE_PATH);
+	data->player.flipX = false;
 
 	Player alien = {
 		SCREEN_WIDTH - 150,
@@ -31,9 +33,8 @@ void InitGame(GameData *data)
 
 	// Set Alien
 	data->alien = alien;
-
-	InitPlayerFSM(&data->player);
-	InitPlayerFSM(&data->alien);
+	data->alien.texture = LoadTexture(ALIEN_SPRITE_PATH);
+	data->alien.flipX = true;
 
 	// Initialise HUD
 	InitHud(&data->hud);
@@ -45,16 +46,25 @@ void InitGame(GameData *data)
 
 	// Initialise Input Manage
 	InitInputManager();
+
+	InitPlayerFSM(&data->player);
+	InitPlayerFSM(&data->alien);
+
 }
 
 // Moved drawing the character from DrawGame to its own function as now there is an alien too
 // Draw a character as a circle with the health bar under it
 static void DrawCharacter(const Player *character)
 {
+
+	float scale = (character->r * 2 * SPRITE_SCALE) / character->texture.height;
+
+	float drawWidth = character->texture.width * scale;
+	float drawHeight = character->texture.height * scale;
+	Vector2 position = { character->x - drawWidth / 2, character->y - (drawHeight / 2) + 50};
+
+	DrawTextureEx(character->texture, position, 0.0f, scale, WHITE);
 	// Store the characters x and y in a vector2
-	Vector2 position = {character->x, character->y};
-	// Draw the characters circle with its position, radius and color
-	DrawCircleV(position, character->r, character->color);
 
 	// calculate bars X position with the characters x - half the screen width
 	int barX = (int)(character->x - HEALTH_BAR_WIDTH / 2);
@@ -86,6 +96,9 @@ void UpdateGame(GameData *data, float deltaTime)
 // Draw Game Data
 void DrawGame(const GameData *data)
 {
+	DrawRectangle(0, 0, SCREEN_WIDTH, GROUND_Y, SKY_COLOR);
+	DrawRectangle(0, GROUND_Y, SCREEN_WIDTH, SCREEN_HEIGHT - GROUND_Y, GROUND_COLOR);
+
 	DrawCharacter(&data->player); 
 	DrawCharacter(&data->alien);
 
@@ -100,6 +113,9 @@ void DrawGame(const GameData *data)
 void CloseGame(GameData *data)
 {
 	TraceLog(LOG_INFO, "Game Closed!");
+
+	UnloadTexture(data->player.texture);
+	UnloadTexture(data->alien.texture);
 
 	DeletePlayerFSM(&data->player);
 	DeletePlayerFSM(&data->alien);

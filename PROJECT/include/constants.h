@@ -20,8 +20,18 @@
 // Default Player Size
 #define DEFAULT_PLAYER_RADIUS 30
 
-#define HEALTH_BAR_WIDTH 80 // width of the healthbar
+#define HEALTH_BAR_WIDTH 160 // width of the healthbar
 #define HEALTH_BAR_HEIGHT 10 // height of the healthbar
-#define HEALTH_BAR_Y_OFFSET 40 // Distance from the bottom of the character
+#define HEALTH_BAR_Y_OFFSET -400 // Distance from the bottom of the character
+
+// Sprites
+#define MECH_SPRITE_PATH "resources/mech.png"
+#define ALIEN_SPRITE_PATH "resources/alien.png"
+#define SPRITE_SCALE 5.0f
+
+// Environment
+#define GROUND_Y (SCREEN_HEIGHT - 120)
+#define SKY_COLOR SKYBLUE
+#define GROUND_COLOR DARKGREEN
 
 #endif // CONSTANTS_H

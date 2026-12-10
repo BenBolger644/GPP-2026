@@ -11,6 +11,14 @@ void ExecuteCommand(Command command, Player *player, float deltaTime)
         return; // Nothing to process
     }
 
+    if (IsCommandActive(command, SWORD))
+        HandleEvent(player, EVENT_ATTACK);
+
+    if (IsCommandActive(command, SHIELD))
+        HandleEvent(player, EVENT_DEFEND);
+
+    if (IsCommandActive(command, MAGIC))
+        HandleEvent(player, EVENT_MAGIC);
 }
 
 // Check if a specific command is active

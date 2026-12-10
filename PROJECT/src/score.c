@@ -16,5 +16,5 @@ void UpdateScore(Score *score, Command command)
 // Draw the score on screen
 void DrawScore(const Score *score)
 {
-    DrawText(TextFormat("Score: %d", score->points), 10, 130, DEFAULT_FONT_SIZE, DARKGRAY);
+    DrawText(TextFormat("Score: %d", score->points), 10, 40, DEFAULT_FONT_SIZE, DARKGRAY);
 }

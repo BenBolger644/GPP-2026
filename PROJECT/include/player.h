@@ -18,6 +18,9 @@ typedef struct Player
     Color healthBarColor; // the fill colour for the characters health bar (Green for player and Red for alien)
     Color color; // The circle colour, this will be replaced by the player sprite
 
+    Texture2D texture; // The characters texture
+    bool flipX; // Used to flip the sprites around so they face eachother
+
     State state; // Which state the character is currently in
     State previousState; // the state the character was in before the last changeState
     float stateTimer; // seconds that have been spent in the current state
