@@ -25,6 +25,10 @@ typedef struct Player
     State previousState; // the state the character was in before the last changeState
     float stateTimer; // seconds that have been spent in the current state
     StateConfig *stateConfigs; // The array of STATE_COUNT stateConfigs
+
+    float attackX; // attack hitbox x
+    float attackY; // attack hitbox y
+    bool attackHasHit; // true when the swing has done its damage
 } Player;
 
 // Player Behaviours
@@ -55,7 +59,7 @@ void PlayerEnterShielding(Player *player, float deltaTime);
 void PlayerUpdateShielding(Player *player, float deltaTime);
 void PlayerExitShielding(Player *player, float deltaTime);
 
-void PlayerHandleMagicEvent(Player *player, Event event);
+void PlayerMagicHandleEvent(Player *player, Event event);
 void PlayerEnterMagic(Player *player, float deltaTime);
 void PlayerUpdateMagic(Player *player, float deltaTime);
 void PlayerExitMagic(Player *player, float deltaTime);
@@ -64,5 +68,7 @@ void PlayerDeadHandleEvent(Player *player, Event event);
 void PlayerEnterDead(Player *player, float deltaTime);
 void PlayerUpdateDead(Player *player, float deltaTime);
 void PlayerExitDead(Player *player, float deltaTime);
+
+void ResolveAttack(Player *attacker, Player *target, int damage);
 
 #endif

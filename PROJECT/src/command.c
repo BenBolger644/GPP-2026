@@ -4,6 +4,8 @@
 // Function to execute a command
 void ExecuteCommand(Command command, Player *player, float deltaTime)
 {
+    UpdateState(player, deltaTime); // This keeps the current state running and the timer working
+
     // Handle idle (input NONE)
     if (command == NONE)
     {

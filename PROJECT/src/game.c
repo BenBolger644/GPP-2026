@@ -1,3 +1,5 @@
+#include <math.h>
+
 #include "game.h"
 
 // Initialise Game Data
@@ -85,12 +87,42 @@ static void DrawCharacter(const Player *character)
 	DrawRectangle(barX, barY, fillWidth, HEALTH_BAR_HEIGHT, character->healthBarColor);
 }
 
+// Moves one characters hitbox towards the other and checks for a hit every frame
+static void UpdateAttack(Player *attacker, Player *target, float deltaTime)
+{
+	// if the character isn't mid attacking or magic so exit
+	if (attacker->state != STATE_ATTACKING && attacker->state != STATE_MAGIC)
+		return;
+
+	float speed = 800.0f; // How fast the hitbox travels
+	float dx = target->x -attacker->attackX; // DirectionX from the hitbox position to the target
+	float dy = target->y - attacker->attackY; // DirectionY from the hitbox position to the target
+	float distance = sqrt(dx * dx + dy * dy); // Get the square root of dx*dx and dy*dy
+
+	// Keep moving if the distance is greater than 1.0f
+	if (distance > 1.0f)
+	{
+		attacker->attackX += (dx / distance) * speed * deltaTime; // increase attackX by dx divided by distance times speed and times deltaTime
+		attacker->attackY += (dy / distance) * speed * deltaTime; // increase attackY by dy divided by distance times speed and times deltaTime
+	}
+
+	// if attacker is in magic State then damage is equal to magic damage else its equal to sword damage
+	int damage = (attacker->state == STATE_MAGIC) ? MAGIC_DAMAGE : SWORD_DAMAGE;
+	// check if the hitbox is touching the target and apply damage if it is
+	ResolveAttack(attacker, target, damage);
+}
+
 // Update Game Data
 void UpdateGame(GameData *data, float deltaTime)
 {
 	// Poll input and Handle Command
 	data->activeCommand = PollInput();
 	MediatorNotifyAll(data->mediator, data->activeCommand, deltaTime);
+
+	UpdateState(&data->alien, deltaTime);
+
+	UpdateAttack(&data->player, &data->alien, deltaTime);
+	UpdateAttack(&data->alien, &data->player, deltaTime);
 }
 
 // Draw Game Data
@@ -101,6 +133,14 @@ void DrawGame(const GameData *data)
 
 	DrawCharacter(&data->player); 
 	DrawCharacter(&data->alien);
+
+	// if player is in attacking state or magic state, draw a circle with attack X, attack Y, ATTACK_RADIUS and the color Yellow
+	if (data->player.state == STATE_ATTACKING || data->player.state == STATE_MAGIC)
+		DrawCircleV((Vector2){data->player.attackX, data->player.attackY}, ATTACK_RADIUS, YELLOW);
+
+	// do the same for alien
+	if (data->alien.state == STATE_ATTACKING ||data->alien.state == STATE_MAGIC)
+		DrawCircleV((Vector2){data->alien.attackX, data->alien.attackY}, ATTACK_RADIUS, YELLOW);
 
 	DrawText("Your turn", SCREEN_WIDTH / 2 - 50, 20, DEFAULT_FONT_SIZE, DARKGRAY);
 

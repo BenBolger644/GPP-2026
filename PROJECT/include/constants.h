@@ -25,13 +25,20 @@
 #define HEALTH_BAR_Y_OFFSET -400 // Distance from the bottom of the character
 
 // Sprites
-#define MECH_SPRITE_PATH "resources/mech.png"
-#define ALIEN_SPRITE_PATH "resources/alien.png"
-#define SPRITE_SCALE 5.0f
+#define MECH_SPRITE_PATH "resources/mech.png" // file for Mech Sprite
+#define ALIEN_SPRITE_PATH "resources/alien.png" // file for Alien sprite
+#define SPRITE_SCALE 5.0f // multiplier for the scale of sprites
 
 // Environment
-#define GROUND_Y (SCREEN_HEIGHT - 120)
-#define SKY_COLOR SKYBLUE
-#define GROUND_COLOR DARKGREEN
+#define GROUND_Y (SCREEN_HEIGHT - 120) // defined for drawing the ground
+#define SKY_COLOR SKYBLUE // Color of the sky
+#define GROUND_COLOR DARKGREEN // Color of the grass
+
+#define SWORD_DAMAGE 15 // damage of the basic sword attacks
+#define MAGIC_DAMAGE 30 // damage of the magic attacks
+#define SHIELD_BLOCK_RATIO 0.5f // the damage of the attack is halfed if the enemy is shielding
+
+#define ATTACK_RADIUS 20 // the size of the attack hitbox
+#define ACTION_DURATION 0.6f // the duration before the character goes back to idle
 
 #endif // CONSTANTS_H

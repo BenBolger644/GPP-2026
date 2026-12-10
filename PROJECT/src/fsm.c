@@ -8,7 +8,14 @@
 // tells the character what happened and asks the the current state what it should do about the event
 void HandleEvent(Player *player, Event event)
 {
+    // player->stateConfigs is an array with one StateConfig entry per state
+    // this gets the index of the players current states
     StateConfig *config = &player->stateConfigs[player->state];
+
+    if (config->HandleEvent)
+    {
+        config->HandleEvent(player, event);
+    }
 
 }
 

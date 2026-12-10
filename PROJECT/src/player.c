@@ -4,6 +4,8 @@
 #include <stdlib.h>
 
 #include "player.h"
+#include "circle.h"
+#include "constants.h"
 
 // Player Idle Behaviour
 void Idle(Player *player, float deltaTime)
@@ -67,8 +69,23 @@ void PlayerAttackingHandleEvent(Player *player, Event event)
 	}
 }
 
-void PlayerEnterAttacking(Player *player, float deltaTime) { (void)player; (void)deltaTime; }
-void PlayerUpdateAttacking(Player *player, float deltaTime) { (void)player; (void)deltaTime; }
+// Runs when the player enters attacking
+void PlayerEnterAttacking(Player *player, float deltaTime) 
+{
+	(void)deltaTime; // Entry only runs once so I voided deltaTime as it returned compiler errors without
+	player->attackHasHit = false;  // set attackHasHit to false
+	player->attackX = player->x; // set the attackX to playerX
+	player->attackY = player->y; // set the attackY to playerY
+}
+
+// This runs every single frame when player is in AttackingState
+void PlayerUpdateAttacking(Player *player, float deltaTime)
+{
+	(void)deltaTime; // Player attacking does not use deltaTime either so it is voided
+	if (player->stateTimer >= ACTION_DURATION) // If players stateTimer is over the ACTION_DURATION
+		HandleEvent(player, EVENT_ANIMATION_DONE);	// Then call EVENT_ANIMATION_DONE
+}
+
 void PlayerExitAttacking(Player *player, float deltaTime) { (void)player; (void)deltaTime; }
 
 // What happens when an event comes in and the player is in shielding state
@@ -107,8 +124,22 @@ void PlayerMagicHandleEvent(Player *player, Event event)
 	}
 }
 
-void PlayerEnterMagic(Player *player, float deltaTime) { (void)player; (void)deltaTime; }
-void PlayerUpdateMagic(Player *player, float deltaTime) { (void)player; (void)deltaTime; }
+// Same as Enter Attacking
+void PlayerEnterMagic(Player *player, float deltaTime)
+{
+	(void)deltaTime;
+	player->attackHasHit = false;
+	player->attackX = player->x;
+	player->attackY = player->y;
+}
+
+// Same as update Attacking
+void PlayerUpdateMagic(Player *player, float deltaTime)
+{
+	(void)deltaTime;
+	if (player->stateTimer >= ACTION_DURATION)
+		HandleEvent(player, EVENT_ANIMATION_DONE);
+}
 void PlayerExitMagic(Player *player, float deltaTime) { (void)player; (void)deltaTime; }
 
 // there is no next states for dead
@@ -167,5 +198,33 @@ void DeletePlayerFSM(Player *player)
 			free(player->stateConfigs[i].nextStates); // freeseverything in the table
 		free(player->stateConfigs); // Frees the table
 		player->stateConfigs = NULL; // sets it to null so a second call doesnt affect anything
+	}
+}
+
+void ResolveAttack(Player *attacker, Player *target, int damage)
+{
+	// If this attack has already hit then dont check or deal damage again
+	if (attacker->attackHasHit)
+		return;
+	
+	// Build the circles for hitbox and targets body with x, y and radius
+	Circle attackCircle = { attacker->attackX, attacker->attackY, ATTACK_RADIUS}; 
+	Circle targetCircle = { target->x, target->y, target->r };
+
+	// If these two circles are colliding
+	if (collision(attackCircle, targetCircle))
+	{
+		int finalDamage = damage;
+		if (target->state == STATE_SHIELDING)
+			finalDamage = (int)(damage * SHIELD_BLOCK_RATIO); // half the damage if the target is shielding
+
+		target->health -= finalDamage; // minus the damage from the health
+		if (target->health < 0) // if the health is less than 0 after damage taken then set it back to 0
+			target->health = 0;
+
+		attacker->attackHasHit = true; // set attackHasHit to true
+
+		if (target->health == 0)
+			HandleEvent(target, EVENT_DIE); // Call Event Die on the target if the health is 0
 	}
 }
