@@ -52,6 +52,9 @@ void InitGame(GameData *data)
 	InitPlayerFSM(&data->player);
 	InitPlayerFSM(&data->alien);
 
+	data->turn = TURN_PLAYER;
+	data->turnTimer = 0.0f;
+
 }
 
 // Moved drawing the character from DrawGame to its own function as now there is an alien too
@@ -115,14 +118,60 @@ static void UpdateAttack(Player *attacker, Player *target, float deltaTime)
 // Update Game Data
 void UpdateGame(GameData *data, float deltaTime)
 {
-	// Poll input and Handle Command
-	data->activeCommand = PollInput();
-	MediatorNotifyAll(data->mediator, data->activeCommand, deltaTime);
+	switch (data->turn)
+	{
+		case TURN_PLAYER:
+		{
+			data->activeCommand = PollInput();
+			MediatorNotifyAll(data->mediator, data->activeCommand, deltaTime);
 
-	UpdateState(&data->alien, deltaTime);
+			if (data->player.state != STATE_IDLE)
+				data->turn = TURN_PLAYER_ACT;
+			break;
+		}
 
-	UpdateAttack(&data->player, &data->alien, deltaTime);
-	UpdateAttack(&data->alien, &data->player, deltaTime);
+		case TURN_PLAYER_ACT:
+		{
+			UpdateState(&data->player, deltaTime);
+			UpdateAttack(&data->player, &data->alien, deltaTime);
+
+			if (data->player.state == STATE_IDLE)
+			{
+				data->turn = TURN_ALIEN;
+				data->turnTimer = 0.0f;
+			}
+			break;
+		}
+
+		case TURN_ALIEN:
+		{
+			UpdateState(&data->alien, deltaTime);
+			data->turnTimer += deltaTime;
+
+			if (data->turnTimer >= ALIEN_THINK_TIME)
+			{
+				AlienTakeTurn(&data->alien);
+				data->turn = TURN_ALIEN_ACT;
+			}
+			break;
+		}
+
+		case TURN_ALIEN_ACT:
+		{
+			UpdateState(&data->alien, deltaTime);
+			UpdateAttack(&data->alien, &data->player, deltaTime);
+
+			if (data->alien.state == STATE_IDLE)
+				data->turn = TURN_PLAYER;
+			break;
+		}
+
+		case TURN_GAME_OVER:
+			break;
+	}
+
+	if (data->player.state == STATE_DEAD || data->alien.state == STATE_DEAD)
+		data->turn = TURN_GAME_OVER;
 }
 
 // Draw Game Data
@@ -142,7 +191,28 @@ void DrawGame(const GameData *data)
 	if (data->alien.state == STATE_ATTACKING ||data->alien.state == STATE_MAGIC)
 		DrawCircleV((Vector2){data->alien.attackX, data->alien.attackY}, ATTACK_RADIUS, YELLOW);
 
-	DrawText("Your turn", SCREEN_WIDTH / 2 - 50, 20, DEFAULT_FONT_SIZE, DARKGRAY);
+	// pointer to a string
+	// depending on whos turn it is in TurnState, the text is changed as well
+	const char *turnText = "Your Turn";
+	switch (data->turn)
+	{
+		case TURN_PLAYER:
+			turnText = "Your Turn";
+			break;
+		case TURN_PLAYER_ACT:
+			turnText = "Mech acting";
+			break;
+		case TURN_ALIEN:
+			turnText = "Alien Turn";
+			break;
+		case TURN_ALIEN_ACT:
+			turnText = "Alien acting";
+			break;
+		case TURN_GAME_OVER:
+			turnText = "Game Over";
+			break;
+	}
+	DrawText(turnText, SCREEN_WIDTH / 2 - 50, 20, DEFAULT_FONT_SIZE, DARKGRAY);
 
 	// Drawing HUD
 	DrawHud(&data->hud);

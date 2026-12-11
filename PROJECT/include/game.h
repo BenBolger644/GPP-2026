@@ -14,6 +14,16 @@
 #include "input_manager.h"
 #include "command.h"
 
+// defines the different turn states that the game can be in
+typedef enum
+{
+    TURN_PLAYER,
+    TURN_PLAYER_ACT,
+    TURN_ALIEN,
+    TURN_ALIEN_ACT,
+    TURN_GAME_OVER
+} TurnState;
+
 // Define GameData struct
 typedef struct
 {
@@ -23,6 +33,8 @@ typedef struct
     Score score;
     Mediator *mediator;
     Command activeCommand;
+    TurnState turn; // Who and what turn is it
+    float turnTimer; // the time taken for a character to attack
 } GameData;
 
 // Function prototypes

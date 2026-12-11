@@ -41,4 +41,7 @@
 #define ATTACK_RADIUS 20 // the size of the attack hitbox
 #define ACTION_DURATION 0.6f // the duration before the character goes back to idle
 
+
+#define ALIEN_THINK_TIME 0.5f // So the aliens turn isn't instant, this makes it feel more like a genuine fight
+
 #endif // CONSTANTS_H

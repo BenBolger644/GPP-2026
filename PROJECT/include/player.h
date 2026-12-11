@@ -71,4 +71,6 @@ void PlayerExitDead(Player *player, float deltaTime);
 
 void ResolveAttack(Player *attacker, Player *target, int damage);
 
+void AlienTakeTurn(Player *player);
+
 #endif

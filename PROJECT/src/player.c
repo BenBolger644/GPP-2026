@@ -105,7 +105,12 @@ void PlayerShieldingHandleEvent(Player *player, Event event)
 }
 
 void PlayerEnterShielding(Player *player, float deltaTime) { (void)player; (void)deltaTime; }
-void PlayerUpdateShielding(Player *player, float deltaTime) { (void)player; (void)deltaTime; }
+void PlayerUpdateShielding(Player *player, float deltaTime)
+{
+	(void)deltaTime;
+	if (player->stateTimer >= ACTION_DURATION)
+		HandleEvent(player, EVENT_ANIMATION_DONE);
+}
 void PlayerExitShielding(Player *player, float deltaTime) { (void)player; (void)deltaTime; }
 
 // what happens when an event comes in and the player is using magic
@@ -226,5 +231,35 @@ void ResolveAttack(Player *attacker, Player *target, int damage)
 
 		if (target->health == 0)
 			HandleEvent(target, EVENT_DIE); // Call Event Die on the target if the health is 0
+	}
+}
+
+// rolls a number between 0-99 and picks an action based on the health.
+// I wanted to give the alien some variety so this was the best way I could come up with
+// When the alien is low health, it shields more, when the alien is high health then it tends to attack more
+void AlienTakeTurn(Player *alien)
+{
+	int healthPercent = (alien->health * 100) / alien->maxHealth; // gets the health percent by multiplying health by 100 and dividing by maxhealth
+	int roll= rand() % 100; // rolls a number between 0 and 99
+
+	// If the alien is low health
+	if (healthPercent < 30)
+	{
+		if (roll < 50)
+			HandleEvent(alien, EVENT_DEFEND);
+		else if (roll < 80)
+			HandleEvent(alien, EVENT_ATTACK);
+		else
+			HandleEvent(alien, EVENT_MAGIC);
+	}
+	else
+	{
+		// if the alien is high health
+		if (roll < 20)
+			HandleEvent(alien, EVENT_DEFEND);
+		else if (roll < 70)
+			HandleEvent(alien, EVENT_ATTACK);
+		else
+			HandleEvent(alien, EVENT_ATTACK);
 	}
 }
