@@ -55,6 +55,9 @@ void InitGame(GameData *data)
 	data->turn = TURN_PLAYER;
 	data->turnTimer = 0.0f;
 
+	data->player.hasShield = false; // set the shield to false on start for both player and alien
+	data->alien.hasShield = false;
+
 }
 
 // Moved drawing the character from DrawGame to its own function as now there is an alien too
@@ -190,6 +193,12 @@ void DrawGame(const GameData *data)
 	// do the same for alien
 	if (data->alien.state == STATE_ATTACKING ||data->alien.state == STATE_MAGIC)
 		DrawCircleV((Vector2){data->alien.attackX, data->alien.attackY}, ATTACK_RADIUS, YELLOW);
+
+
+	if (data->player.hasShield)
+		DrawCircleV((Vector2){data->player.x, data->player.y + BUBBLE_Y_OFFSET}, SHIELD_BUBBLE_RADIUS, Fade(MAGENTA, 0.3f));
+	if (data->alien.hasShield)
+		DrawCircleV((Vector2){data->alien.x, data->alien.y + BUBBLE_Y_OFFSET}, SHIELD_BUBBLE_RADIUS, Fade(MAGENTA, 0.3f));
 
 	// pointer to a string
 	// depending on whos turn it is in TurnState, the text is changed as well

@@ -42,6 +42,9 @@
 #define ACTION_DURATION 0.6f // the duration before the character goes back to idle
 
 
-#define ALIEN_THINK_TIME 0.5f // So the aliens turn isn't instant, this makes it feel more like a genuine fight
+#define ALIEN_THINK_TIME 1.0f // So the aliens turn isn't instant, this makes it feel more like a genuine fight
+
+#define SHIELD_BUBBLE_RADIUS 200 // the radius of the shield bubble around the player
+#define BUBBLE_Y_OFFSET 60 // Y offset for the shield of alien and player
 
 #endif // CONSTANTS_H

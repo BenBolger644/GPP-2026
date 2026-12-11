@@ -6,6 +6,7 @@
 #include "player.h"
 #include "circle.h"
 #include "constants.h"
+#include "score.h"
 
 // Player Idle Behaviour
 void Idle(Player *player, float deltaTime)
@@ -104,7 +105,13 @@ void PlayerShieldingHandleEvent(Player *player, Event event)
 	}
 }
 
-void PlayerEnterShielding(Player *player, float deltaTime) { (void)player; (void)deltaTime; }
+void PlayerEnterShielding(Player *player, float deltaTime)
+{
+	(void)deltaTime;
+	player->hasShield = true;
+}
+// Update Shielding doesnt actually do anything other checking if the stateTimer has passed ActionDuration
+// The functionality of Shielding is in Enter Shielding where it sets a bool to tell the game that the player will have shield for the next turn
 void PlayerUpdateShielding(Player *player, float deltaTime)
 {
 	(void)deltaTime;
@@ -220,8 +227,9 @@ void ResolveAttack(Player *attacker, Player *target, int damage)
 	if (collision(attackCircle, targetCircle))
 	{
 		int finalDamage = damage;
-		if (target->state == STATE_SHIELDING)
+		if (target->hasShield)
 			finalDamage = (int)(damage * SHIELD_BLOCK_RATIO); // half the damage if the target is shielding
+			target->hasShield = false;
 
 		target->health -= finalDamage; // minus the damage from the health
 		if (target->health < 0) // if the health is less than 0 after damage taken then set it back to 0

@@ -29,6 +29,7 @@ typedef struct Player
     float attackX; // attack hitbox x
     float attackY; // attack hitbox y
     bool attackHasHit; // true when the swing has done its damage
+    bool hasShield; // does the character have shield for the next attack
 } Player;
 
 // Player Behaviours
@@ -71,6 +72,7 @@ void PlayerExitDead(Player *player, float deltaTime);
 
 void ResolveAttack(Player *attacker, Player *target, int damage);
 
+// picks the action the alien uses each turn
 void AlienTakeTurn(Player *player);
 
 #endif
