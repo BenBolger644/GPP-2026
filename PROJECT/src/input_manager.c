@@ -1,6 +1,7 @@
 #include <raylib.h>
 
 #include "input_manager.h"
+#include "game.h"
 
 // Sample input initialization
 void InitInputManager()
@@ -32,6 +33,11 @@ Command PollInput()
     }
 
     return command;
+}
+
+bool IsRestartPressed()
+{
+    return IsKeyPressed(KEY_R);
 }
 
 void DeleteInputManager()

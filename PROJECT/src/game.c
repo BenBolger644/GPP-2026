@@ -52,6 +52,7 @@ void InitGame(GameData *data)
 	InitPlayerFSM(&data->player);
 	InitPlayerFSM(&data->alien);
 
+	data->activeCommand = NONE;
 	data->turn = TURN_PLAYER;
 	data->turnTimer = 0.0f;
 
@@ -170,7 +171,21 @@ void UpdateGame(GameData *data, float deltaTime)
 		}
 
 		case TURN_GAME_OVER:
-			break;
+		{
+			if (IsRestartPressed())
+			{
+				DeletePlayerFSM(&data->player);
+				DeletePlayerFSM(&data->alien);
+				if (data->mediator)
+				{
+					free(data->mediator);
+					data->mediator = NULL;
+				}
+				InitGame(data);
+
+			}
+		}
+		break;
 	}
 
 	if (data->player.state == STATE_DEAD || data->alien.state == STATE_DEAD)
@@ -186,13 +201,13 @@ void DrawGame(const GameData *data)
 	DrawCharacter(&data->player); 
 	DrawCharacter(&data->alien);
 
-	// if player is in attacking state or magic state, draw a circle with attack X, attack Y, ATTACK_RADIUS and the color Yellow
+	// if player is in attacking state or magic state, draw a circle with attack X, attack Y, ATTACK_RADIUS and the color yellow if attack, else purple
 	if (data->player.state == STATE_ATTACKING || data->player.state == STATE_MAGIC)
-		DrawCircleV((Vector2){data->player.attackX, data->player.attackY}, ATTACK_RADIUS, YELLOW);
+		DrawCircleV((Vector2){data->player.attackX, data->player.attackY}, ATTACK_RADIUS, data->player.state == STATE_ATTACKING ? YELLOW : PURPLE);
 
 	// do the same for alien
 	if (data->alien.state == STATE_ATTACKING ||data->alien.state == STATE_MAGIC)
-		DrawCircleV((Vector2){data->alien.attackX, data->alien.attackY}, ATTACK_RADIUS, YELLOW);
+		DrawCircleV((Vector2){data->alien.attackX, data->alien.attackY}, ATTACK_RADIUS, data->alien.state == STATE_ATTACKING ? YELLOW : PURPLE);
 
 
 	if (data->player.hasShield)
@@ -218,14 +233,14 @@ void DrawGame(const GameData *data)
 			turnText = "Alien acting";
 			break;
 		case TURN_GAME_OVER:
-			turnText = "Game Over";
+			turnText = "Game Over: PRESS R TO RESTART";
 			break;
 	}
 	DrawText(turnText, SCREEN_WIDTH / 2 - 50, 20, DEFAULT_FONT_SIZE, DARKGRAY);
 
 	// Drawing HUD
 	DrawHud(&data->hud);
-	DrawScore(&data->score);
+	// DrawScore(&data->score); // Do not want score in my turn based. I commented it out rather than removing as time was short
 }
 
 // Close Game and free resources

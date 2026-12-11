@@ -12,4 +12,6 @@ Command PollInput();
 // Cleanup
 void DeleteInputManager();
 
+bool IsRestartPressed();
+
 #endif // INPUT_MANAGER_H
